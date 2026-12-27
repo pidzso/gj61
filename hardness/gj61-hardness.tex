@@ -1,0 +1,762 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\OFF}{\textup{OFF}}
+\newcommand{\ON}{\textup{ON}}
+\newcommand{\cl}[1]{\overline{#1}}
+
+\title{Finding the fewest links of a sona drawing is NP-hard}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A straight-line sona drawing of a finite set $S$ of points in the plane is a closed polygon that crosses itself only properly, avoids $S$, and has exactly one point of $S$ in every bounded face and none in the unbounded face. Its edges are called links, and $L(S)$ is the smallest number of links of such a drawing. Damian et al.\ introduced this number and studied its largest value over all sets of $n$ points. We show that it is NP-hard to decide whether $L(S)\le K$ for a given set $S$ with rational coordinates and a given integer $K$. This remains true for sets without three points on a line and for inputs that satisfy $L(S)\ge K$. We also prove a gap version: for every positive constant $c<1/74$ it is NP-hard to distinguish sets with $L(S)=K$ from sets with $L(S)\ge K+|S|^c$. The reduction is from exact cover by $3$-sets and uses, for each triple, a group of twelve lines that can be joined in exactly two ways. We also show that the problem lies in the existential theory of the reals, and we give an explicit set of $10708$ points with $L(S)=160$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} sona drawing, minimum-link polygon, NP-hardness, additive approximation, line arrangement, point separation.
+
+\noindent\textbf{MSC 2020:} 68Q17 (primary); 68U05, 52C30, 52C45 (secondary).
+
+\section{Introduction}\label{sec:intro}
+
+Sona are sand drawings of the Tshokwe people of Africa. The artist marks some dots on the ground and draws one closed curve around them that crosses itself many times, often so that every bounded region of the drawing holds exactly one dot. Damian et al.~\cite{Sona06} studied such curves as geometric objects. In Section~5 of their paper the curve is a polygon. We use the following definition.
+
+\begin{definition}\label{def:sona}
+Let $P$ be a closed polygon with $k$ edges, which we call \emph{links}. We say that $P$ \emph{crosses itself only properly} if its $k$ vertices are different, no vertex lies on a link that does not end there, consecutive links share only their common vertex, two links that are not consecutive are disjoint or cross at one interior point of both, and no three links pass through one point. A \emph{face} of $P$ is a connected component of $\R^2\setminus P$. The polygon $P$ is a \emph{straight-line sona drawing} of a finite set $S$ of points in the plane if it crosses itself only properly, contains no point of $S$, and has exactly one point of $S$ in every bounded face and none in the unbounded face. The \emph{link number} $L(S)$ is the smallest number of links of a straight-line sona drawing of $S$.
+\end{definition}
+
+All sets $S$ are non-empty. Damian et al.\ asked for the largest value of $L(S)$ over all sets of $n$ points and gave nearly matching bounds for it. In the companion paper~\cite[Theorem~A]{Pejo61} we determine this value, which answers their Open Problem~2: it is $n+1$ for odd $n\ge5$ and $n+2$ for even $n$, and it is $3$ for $n=1$ and $6$ for $n=3$. In particular
+\begin{equation}\label{eq:upper}
+L(S)\le|S|+3
+\end{equation}
+for every finite set $S$. The largest value says little about a particular set, because some sets need far fewer links. The question of this paper is how hard it is to find $L(S)$ for a given $S$.
+
+\paragraph{Results.} Coordinates are rational, and all numbers of an input are written in binary.
+
+\begin{mainthm}\label{thm:A}
+Given a finite set $S$ of points with rational coordinates and an integer $K$, it is NP-hard to decide whether $L(S)\le K$. This also holds if the inputs are restricted to sets $S$ without three points on a line and to pairs with $L(S)\ge K$.
+\end{mainthm}
+
+So it is already hard to decide whether a known lower bound for $L(S)$ is attained. The second theorem says that $L(S)$ cannot be approximated well in the additive sense either.
+
+\begin{mainthm}\label{thm:B}
+Let $0<c<1/74$. The following problem is NP-hard: given a finite set $S$ of points with rational coordinates, without three points on a line, and an integer $K$ such that $L(S)=K$ or $L(S)\ge K+|S|^c$, decide which of the two holds. Consequently, unless \textup{P${}={}$NP}, no polynomial-time algorithm finds for every finite set $S$ of points with rational coordinates a number $v$ with $|v-L(S)|\le|S|^c$.
+\end{mainthm}
+
+We do not claim that the problem of Theorem~\ref{thm:A} is in NP. It lies in the existential theory of the reals (Proposition~\ref{prop:etr}). Example~\ref{ex:instance} gives an explicit set of $10708$ points with $L(S)=160$, which follows the construction of Theorem~\ref{thm:A} for one triple, with far fewer frame lines. To our knowledge the NP-hardness of minimising the number of links of a sona drawing is new, and so is the gap version. The use of many disjoint copies, by which we obtain the gap, is a standard device.
+
+\paragraph{Earlier work.} Other optimisation problems for sona drawings are known to be hard. Chiu et al.~\cite{Chiu20} proved that it is NP-hard to find a sona drawing of minimum length, and that it is NP-hard to decide whether a sona drawing along the edges of the square grid exists for given points in the grid cells. Demaine et al.~\cite[Open Problem~7]{Demaine06} asked for the complexity of a variant in which every piece of the curve between two crossings is drawn as a polygonal chain and the total number of links is minimised. That problem counts links by pieces of the curve, while here a link may pass through many crossings.
+
+Straight-line sona drawings are related to \emph{shattering}, where the points are separated from each other by whole lines and faces may be empty. Freimer, Mitchell and Piatko~\cite{FMP90} proved that it is NP-complete to decide whether $n$ given points can be shattered by a given number of lines; in their proof, too, points are replaced by pairs of points. Damian et al.~\cite{Sona06} observed that extending all links to lines turns a sona drawing into a shattering, so the shattering number is a lower bound for $L(S)$. We see no way to transfer the hardness, since a sona drawing is one closed polygon and has no empty face.
+
+There are also hardness results for polygons with few edges that separate points or objects of two colours. According to \cite{BGL19}, Fekete~\cite{Fekete92} showed that it is NP-hard to find a simple polygon with the fewest edges that separates red from blue points. Bhore et al.~\cite{Bhore22} proved that a version of the problem of enclosing polygons of the same colour by closed polygons with few links in total is NP-hard. In these problems the separating curves do not have to put single points into single faces. For closed polygonal chains that must pass through all given points, finding the fewest links is NP-hard by Arkin, Mitchell and Piatko~\cite{AMP03} and even APX-hard by Dumitrescu and Jiang~\cite{DJ15}. Finally, Erickson~\cite{Erickson19} showed that deciding whether a given closed curve can be deformed, without a change of its crossing pattern, into a polygon with a given number of vertices is as hard as the existential theory of the reals. There the crossing pattern is given and the position is free. Here the points are given and the crossing pattern is free.
+
+\paragraph{Idea of the proof.} We reduce from \emph{exact cover by $3$-sets} (X3C): given a finite set $X$ and different $3$-element subsets $T_1,\dots,T_m$ that cover $X$, are there pairwise disjoint sets among the $T_j$ whose union is $X$? This problem is NP-hard, because it contains the $3$-dimensional matching problem of Karp~\cite{Karp72} as the case in which $X$ is the union of three disjoint sets of the same size and every $T_j$ has one element in each of them. (If the triples of an instance of $3$-dimensional matching do not cover $X$, the answer is no.)
+
+We construct $K$ lines and a set $S$ such that a drawing of $S$ needs at least one link near each of the lines. This is achieved by \emph{spots}: a spot is a point of a line that we replace by two points of $S$, very close to it, on the two sides of the line. The two points lie in different faces, so some link passes between them, and a link that passes through three spots must run along their line. If a drawing has only $K$ links, then there is exactly one link along every line. The lines are known, and the only freedom left is where along the lines the links end.
+
+Most of the lines are tangents of the unit circle and form a star polygon with a very fine mesh of convex faces (Figure~\ref{fig:star}). Its links are forced to end at the tips of the star. The mesh turns the global condition \emph{one point in every face} into a local one: in every mesh face we can count the pieces into which the polygon cuts it. This count shows that a link cannot run on beyond the place where it should end, because it would cut the next mesh face into two parts, and that face contains only one point (Figure~\ref{fig:over}). It follows that the drawing is determined completely, except inside a few mesh faces, which we call \emph{zones}.
+
+For each triple there is one zone in which twelve links end. Twelve lines can be joined in pairs in $10395$ ways, but for our choice of the lines exactly two of them put one point into every face (Figure~\ref{fig:switch}). We call this group of lines a \emph{switch} and its two states \OFF{} and \ON. In three places at once, the state decides whether two strands go straight on or are exchanged. The switches are connected so that the whole drawing is one closed curve if and only if the triples that are \ON{} form an exact cover (Figure~\ref{fig:wiring}). A drawing with $K$ links is one closed polygon, so it exists if and only if the instance of X3C is solvable.
+
+For Theorem~\ref{thm:B} we place $t$ disjoint copies of the instance into small discs such that no line meets three discs. If a drawing has $K+r$ links with $r<t/2$, then there is a disc that none of the additional links meets. The local argument works in this disc and gives a closed curve inside it if the instance is not solvable. This contradicts the fact that the drawing is one closed polygon that also passes elsewhere.
+
+\paragraph{Proofs and computations.} All proofs are by hand, with one exception: that the switch has exactly two states is a finite statement about twelve lines with integer coordinates, which we decided by computer in exact arithmetic. The explicit set with $L(S)=160$ was also constructed and checked by computer. Section~\ref{sec:comp} describes the computations.
+
+\paragraph{Notation.} Table~\ref{tab:symbols} lists the symbols that are used in more than one section. The construction is described for $t$ copies of an instance; Theorem~\ref{thm:A} needs only $t=1$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}l@{\quad}p{0.76\textwidth}@{}}
+\hline
+\multicolumn{2}{@{}l}{\emph{Numbers of the construction}}\\
+$m$, $t$, $N=tm$ & number of triples of the instance, number of copies, number of switches\\
+$q=2h+1$ & number of frame lines (odd)\\
+$K=q+18N+1$ & number of all lines\\
+\hline
+\multicolumn{2}{@{}l}{\emph{Objects}}\\
+$\lambda_i$, $i\in\Z_q$ & frame lines; $\lambda_i$ with $i\ne0,h$ is a mesh line\\
+$C[a,b]$ & set of the points that exactly the lines $\lambda_a,\dots,\lambda_b$ separate from the origin\\
+$p_a$ & tip, the common point of $\lambda_a$ and $\lambda_{a+h}$\\
+$M$, $F_a$ & the mesh, and its face at the tip $p_a$\\
+$\ell_i$, $R_i$ & any of the $K$ lines, and the route of an inner line\\
+$G_\zeta$ & zone, the mesh face around the switch or turn point $\zeta$\\
+\hline
+\multicolumn{2}{@{}l}{\emph{Scales, in the order in which they are chosen}}\\
+$\rho=1/(100t^2)$ & radius of the disc $D_k$ that holds the switches of copy $k$\\
+$1/Q$, $Q=832000\,t^2N$ & spacing of the grid that contains the limit points\\
+$\kappa=1/(144Q^4)$ & lower bound for the distance of a limit point from a limit line that does not pass through it\\
+$\eps=\kappa^3/(1000t)$ & accuracy of the actual lines and bound for the diameter of a mesh face\\
+$q\ge600/\eps$ & makes the mesh faces small enough\\
+$\sigma$ & scale of the twelve lines of a switch inside its zone\\
+$\delta$ & bound for the distance of the two points at a spot from the spot\\
+\hline
+\end{tabular}
+\caption{Symbols and scales. Each length is a small fraction of the lengths above it, and all numbers have polynomially many bits.}\label{tab:symbols}
+\end{table}
+
+\section{Forcing links by spots}\label{sec:forcing}
+
+Let $\ell_1,\dots,\ell_K$ be lines, $\ell_i$ given by $a_ix+b_iy=c_i$. The \emph{type} of this tuple consists of the signs of all determinants $a_ib_j-a_jb_i$ and of all $3\times3$ determinants of three rows $(a_i,b_i,c_i)$. The lines are in \emph{general position} if none of these determinants is $0$, that is, if no two are parallel and no three pass through one point. In this case the type tells on which side of $\ell_k$ the common point of $\ell_i$ and $\ell_j$ lies. So it determines the order of the crossings on every line and the whole combinatorial structure of the arrangement. A \emph{cell} is a connected component of the complement of the lines, and an \emph{edge} is a component of a line minus the other lines. If $S$ is a set of points on none of the lines, the \emph{type with $S$} also contains the sides of all points of $S$ with respect to all lines, and it tells in which cell each point lies. If two tuples have the same type, their cells and edges correspond to each other.
+
+A \emph{spot} of $\ell_i$ is a point of $\ell_i$ on no other line. It will be replaced by two points on the two sides of $\ell_i$.
+
+\begin{lemma}\label{lem:forcing}
+Let $r\ge0$ and $s\ge2r+3$ be integers. Let $\ell_1,\dots,\ell_K$ be lines in general position, and let $s$ spots be given on each of them such that any three collinear spots lie on a common line $\ell_i$. Let $S_0$ be a finite set of points on none of the lines. For $\delta>0$ choose for every spot $x$ of every $\ell_i$ two points $x^+$ and $x^-$ at distance less than $\delta$ from $x$, strictly on the two sides of $\ell_i$, such that the line $x^+x^-$ makes an angle of at least $45$ degrees with $\ell_i$. Let $S$ consist of $S_0$ and all points $x^+,x^-$. We say that a link \emph{serves} $x$ if it meets the segment $[x^+,x^-]$, and that a link is \emph{dedicated} to $\ell_i$ if it serves at least three spots of $\ell_i$. If $\delta$ is small enough, the following holds for every straight-line sona drawing $P$ of $S$ with at most $K+r$ links.
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item[\textup{(a)}] No link is dedicated to two lines. Let $d_i$ be the number of links dedicated to $\ell_i$, and let $f$ be the number of links dedicated to no line. Then $d_i\ge1$ for all $i$, and $f+\sum_i(d_i-1)\le r$. In particular $P$ has at least $K$ links.
+\item[\textup{(b)}] If $d_i=1$, then the link dedicated to $\ell_i$ serves all but at most $2f$ of the spots of $\ell_i$.
+\item[\textup{(c)}] For every $i$ let $\hat\ell_i$ be a link dedicated to $\ell_i$ and let $\ell'_i$ be the line that contains it. Then $\ell'_1,\dots,\ell'_K$ have the same type with $S$ as $\ell_1,\dots,\ell_K$, except that $x^+$ and $x^-$ may lie on the wrong side of $\ell'_i$ if $x$ is a spot of $\ell_i$ that $\hat\ell_i$ does not serve. If $\hat\ell_i$ serves the spot $x$ of $\ell_i$, then $\hat\ell_i$ contains a point of the edge of $\ell'_i$ that corresponds to the edge of $\ell_i$ containing $x$. The coefficients of $\ell'_i$, suitably scaled, converge to those of $\ell_i$ for $\delta\to0$.
+\end{enumerate}
+If all data are rational with numerators and denominators of at most $b$ bits, then $\delta=2^{-Cb}$ with an absolute constant $C$ is small enough.
+\end{lemma}
+
+\begin{proof}
+The points $x^+$ and $x^-$ lie in different faces of $P$, so at least one link serves $x$. A link that serves three spots passes within $\delta$ of each of them. If the three spots are not collinear, then no line does this for small $\delta$. Hence all spots served by a link that serves at least three lie on one line, and this line is one of the $\ell_i$. As no spot lies on two of the lines, a link is dedicated to at most one line, a link dedicated to $\ell_i$ serves only spots of $\ell_i$, and every other link serves at most two spots.
+
+Let $u$ be the number of the $i$ with $d_i=0$. The $su$ spots of these lines are served by the $f$ links that are dedicated to no line, so $su\le2f$. The number of links is $f+\sum_id_i=f+(K-u)+\sum_{d_i\ge1}(d_i-1)\le K+r$. So $f\le r+u$ and $su\le2r+2u$, which gives $u\le2r/(s-2)<1$. Hence $u=0$, and the number of links is $K+f+\sum_i(d_i-1)$. This proves (a). A spot of $\ell_i$ that is not served by a link dedicated to $\ell_i$ is served by one of the $f$ others, which gives (b).
+
+For (c), let $x\ne y$ be two spots of $\ell_i$ served by $\hat\ell_i$. The line $\ell'_i$ passes within $\delta$ of $x$ and of $y$, so it converges to $\ell_i$ for $\delta\to0$. Hence for small $\delta$ all determinants keep their signs and the points of $S_0$ keep their sides. The same holds for the points $x^+,x^-$ of a spot $x$ of $\ell_i$ with respect to $\ell'_j$ for $j\ne i$, because $x$ is not on $\ell_j$. If $\hat\ell_i$ serves $x$, then $\ell'_i$ meets the segment $[x^+,x^-]$, and it is not parallel to the segment, since its direction is close to that of $\ell_i$; so $x^+$ and $x^-$ lie on different sides of $\ell'_i$, and on the same sides as for $\ell_i$. The crossings of $\ell'_i$ with the other lines converge to those of $\ell_i$, and the point of $\hat\ell_i$ on $[x^+,x^-]$ converges to $x$, which is an interior point of its edge.
+
+A nonzero value of a fixed polynomial expression in rational numbers of at most $b$ bits has absolute value at least $2^{-C_1b}$. This bounds from below the widths of the triangles formed by three non-collinear spots, the distances of the spots on a line, the determinants, and the distances of points and crossings from lines. The convergence above is linear in $\delta$ with factors at most $2^{C_2b}$. So $\delta=2^{-Cb}$ is small enough for a suitable $C$.
+\end{proof}
+
+\section{The star mesh}\label{sec:mesh}
+
+Let $q=2h+1\ge7$ be odd. Indices $i$ are in $\Z_q$. Let $\alpha_i=2\pi i/q$ and $n_i=(\cos\alpha_i,\sin\alpha_i)$, and let $\lambda_i$ be the line $\langle x,n_i\rangle=1$. It is tangent to the unit circle at $n_i$. We direct $\lambda_i$ so that the circle is on its left. The part ahead of the tangent point is the $+$ side of $\lambda_i$, the part behind it the $-$ side.
+
+For a point $x$ outside the unit circle with polar coordinates $(r,\varphi)$ put $\beta=\arccos(1/r)$, so $0<\beta<\pi/2$. Then $\langle x,n_i\rangle>1$ if and only if the angular distance of $\alpha_i$ and $\varphi$ is less than $\beta$. So the set of the $i$ for which $\lambda_i$ separates $x$ from the origin consists of the $i$ with $\alpha_i$ in the open arc $(\varphi-\beta,\varphi+\beta)$. The arc is shorter than $\pi$, so this set is empty or a cyclic interval $\{a,a+1,\dots,b\}$. Let $C[a,b]$ be the set of the points $x$ on none of the lines for which it equals $\{a,\dots,b\}$. The \emph{size} of $C[a,b]$ is the number of elements of $\{a,\dots,b\}$.
+
+\begin{lemma}\label{lem:star}
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item[\textup{(a)}] For $1\le j\le h$ the lines $\lambda_i$ and $\lambda_{i+j}$ meet at distance $1/\cos(\pi j/q)$ from the origin, on the $+$ side of $\lambda_i$ and on the $-$ side of $\lambda_{i+j}$. The $q$ lines are in general position. Along $\lambda_i$ the crossings come in the order $i-h,\dots,i-1,i+1,\dots,i+h$.
+\item[\textup{(b)}] The cells of the $q$ lines are the regular polygon around the origin and the sets $C[a,b]$ of the sizes $1,\dots,h+1$. Those of size at most $h-1$ are bounded, those of size $h$ and $h+1$ are unbounded. All points of a cell of size $s\ge2$ have distance more than $1/\cos(\pi(s-1)/q)$ from the origin.
+\item[\textup{(c)}] For $1\le j\le h-1$ let $(i,+,j)$ be the edge of $\lambda_i$ between $\lambda_{i+j}$ and $\lambda_{i+j+1}$, and $(i,-,j)$ the edge between $\lambda_{i-j}$ and $\lambda_{i-j-1}$. The edge $(i,+,j)$ borders $C[i+1,i+j]$ and $C[i,i+j]$, and the edge $(i,-,j)$ borders $C[i-j,i-1]$ and $C[i-j,i]$.
+\item[\textup{(d)}] Let $q\ge2000$. If each of the three coefficients $\cos\alpha_i,\sin\alpha_i,1$ of each line is changed by at most $q^{-4}/100$, then the type of the lines does not change, and all points of a cell of size $s\ge2$ have distance more than $1/(1.001\cos(\pi(s-1)/q))$ from the origin.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The point of $\lambda_i$ on its $+$ side with polar angle $\varphi=\alpha_i+\beta$ has distance $1/\cos\beta$ from the origin. The line $\lambda_{i+j}$ passes through it if and only if $\alpha_{i+j}=\varphi+\beta$, that is, $\beta=\pi j/q$. The distances of these points from the tangent point are $\tan(\pi j/q)$ and hence different, so no three lines meet, and the order is as stated. Any two of the $q$ indices differ by some $j\in\{1,\dots,h\}$ up to sign, so no two lines are parallel.
+
+(b) A cell is determined by the set of the lines that separate it from the origin. An open arc of length less than $\pi$ contains at most $h+1$ consecutive $\alpha_i$, since $h+2$ of them span $2\pi(h+1)/q>\pi$. So at most $1+q(h+1)$ sets occur. By~(a) there are $1+q+\binom q2=1+q(h+1)$ cells, so all these sets occur. Let $\{a,\dots,b\}$ have size $s$. If $s\le h-1$, then the arc contains neither $\alpha_{a-1}$ nor $\alpha_{b+1}$, which span $2\pi(s+1)/q\le2\pi h/q$. So $\beta\le\pi h/q$, and the cell is bounded. As $2q$ cells are unbounded, these are the $2q$ cells of the sizes $h$ and $h+1$. The arc contains $\alpha_a$ and $\alpha_b$, so $2\beta>2\pi(s-1)/q$, which gives the distance.
+
+(c) A point of $(i,+,j)$ has polar angle $\varphi=\alpha_i+\beta$ with $\pi j/q<\beta<\pi(j+1)/q$, and its arc $(\alpha_i,\alpha_i+2\beta)$ contains exactly $\alpha_{i+1},\dots,\alpha_{i+j}$. On the two sides of the edge the index $i$ is absent or present. The $-$ side is the mirror image.
+
+(d) For three different indices the determinant of the rows $(n_i,1),(n_j,1),(n_k,1)$ is, up to sign, $4\sin\frac{\alpha_j-\alpha_i}2\sin\frac{\alpha_k-\alpha_j}2\sin\frac{\alpha_i-\alpha_k}2$. Its absolute value is at least $4(2/q)^3$, since $|\sin(\pi k/q)|\ge2/q$ if $q$ does not divide $k$. Also $|\det(n_i,n_j)|\ge\sin(\pi/q)\ge2/q$. A change of the entries by $\eta\le q^{-4}/100$ changes these determinants by less than $20\eta$. So all signs stay. Let $x$ be a point of the changed cell $C[a,b]$ of size $s$, and $r=|x|$. The changed lines $\lambda_a$ and $\lambda_b$ separate $x$ from the origin, so $\langle x,n_a\rangle$ and $\langle x,n_b\rangle$ are larger than $1-\eta-2\eta r$. The vector $(n_a+n_b)/2$ has length $\cos(\pi(s-1)/q)$. Hence $r\bigl(\cos(\pi(s-1)/q)+2\eta\bigr)>1-\eta$. Since $\cos(\pi(s-1)/q)\ge\cos(\pi h/q)=\sin(\pi/(2q))\ge1/q$, the bound follows.
+\end{proof}
+
+From now on $\lambda_i$ denotes lines as in Lemma~\ref{lem:star}(d), or lines of the same type if $q<2000$, and $\lambda_0$ is the unchanged line $x=1$. These are the \emph{frame lines}.
+
+The common points $p_a=\lambda_a\cap\lambda_{a+h}$, $a\in\Z_q$, are the \emph{tips}. The line $\lambda_i$ contains the tips $p_i$, at its farthest crossing on the $+$ side, and $p_{i-h}$, at its farthest crossing on the $-$ side. All its crossings with other frame lines lie on the segment $[p_{i-h},p_i]$. Since $h$ is prime to $q$, the $q$ segments $[p_{i-h},p_i]$ form one closed star polygon. We open it at the tip $p_0$, where $\lambda_0$ and $\lambda_h$ meet. Let $\lambda_0^-$ be the part of $\lambda_0$ from the tip $p_{h+1}$ to the crossing with $\lambda_{-1}$, and let $\lambda_h^+$ be the part of $\lambda_h$ from the tip $p_h$ to the crossing with $\lambda_{h+1}$. The \emph{mesh} $M$ is the union of $\lambda_0^-$, $\lambda_h^+$ and the $q-2$ segments $[p_{i-h},p_i]$ with $i\ne0,h$. These segments are the \emph{mesh links}, and the $\lambda_i$ with $i\ne0,h$ are the \emph{mesh lines}. A \emph{mesh face} is a bounded component of $\R^2\setminus M$. Figure~\ref{fig:star} shows the mesh for $q=11$. The two loose ends at $A$ and $B$ will be connected to the switches.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.45,line cap=round]
+\foreach \i in {1,2,3,4,6,7,8,9,10} \draw[gray] ({32.72727*\i-81.81818}:7.0267)--({32.72727*\i+81.81818}:7.0267);
+\draw[very thick] (1,-6.9552)--(1,1.9);
+\draw[very thick] ({245.45455}:7.0267)--({103.63636}:2);
+\draw[dashed] (1,1.9)--(1,6.9552);
+\draw[dashed] ({103.63636}:2)--({81.81818}:7.0267);
+\draw (0,0) circle (1);
+\fill (1,1.9) circle (4.5pt) node[right=1pt,fill=white,inner sep=1.5pt] {$A$};
+\fill (103.63636:2) circle (4.5pt) node[left=2pt,fill=white,inner sep=1.5pt] {$B$};
+\node[above] at (81.81818:7.0267) {$p_0$};
+\node[below] at (1.1,-6.9552) {$p_{h+1}$};
+\node[below left] at (245.45455:7.0267) {$p_h$};
+\node[fill=white,inner sep=1.5pt] at (1,-4.4) {$\lambda_0$};
+\node[fill=white,inner sep=1.5pt] at (238:4) {$\lambda_h$};
+\end{tikzpicture}
+\caption{The star for $q=11$, $h=5$, opened at the tip $p_0$. The mesh links are grey. The links on $\lambda_0$ and $\lambda_h$ (thick) end at $A$ and $B$; the dashed parts are not used. The switches lie between $A$ and $B$, where the mesh is very fine if $q$ is large.}\label{fig:star}
+\end{figure}
+
+\begin{lemma}\label{lem:mesh}
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item[\textup{(a)}] The mesh $M$ is connected, and every mesh face is convex. A mesh face is the union, up to common edges, of one cell of the $q$ frame lines and the cells that are reached from it through the removed edges, the bounded edges that do not lie on $M$. These are the edges $(0,+,j)$ and the edge of $\lambda_0$ at its tangent point, and the edges $(h,-,j)$ and the edge of $\lambda_h$ at its tangent point.
+\item[\textup{(b)}] Let $C[a,b]$ be a cell of size between $2$ and $h-1$. If $a\notin\{0,1\}$ and $b\notin\{h-1,h\}$, then $C[a,b]$ is a mesh face. The other cells of sizes between $2$ and $h-2$ are united in pairs $C[1,j]\cup C[0,j]$ and $C[h-j,h-1]\cup C[h-j,h]$.
+\item[\textup{(c)}] For $a\ne0$ the edges $(a,+,h-1)$ and $(a+h,-,h-1)$, which meet at $p_a$, belong to $M$. Both border the cell $C[a+1,a+h-1]$, which lies in a mesh face $F_a$, and on their other sides they border unbounded cells.
+\item[\textup{(d)}] Let $q\ge2000$. If $1.1\le|x|\le3$ and $x$ is not on $M$, then $x$ lies in a mesh face of diameter at most $600/q$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Any two mesh links meet by Lemma~\ref{lem:star}(a), and $\lambda_0^-$ and $\lambda_h^+$ end on $\lambda_{-1}$ and $\lambda_{h+1}$. So $M$ is connected and every mesh face is simply connected. An angle larger than $\pi$ between segments of $M$ occurs only at a tip $p_a$ with $a\ne0$, since every other end of a segment lies inside another one. This angle contains points of the unbounded cell $C[a,a+h]$, so the face in it is unbounded. Hence all angles of a mesh face are at most $\pi$, and it is convex. The other statement is the definition of $M$.
+
+(b) By Lemma~\ref{lem:star}(c) the removed edge $(0,+,j)$ borders $C[1,j]$ and $C[0,j]$, and $(h,-,j)$ borders $C[h-j,h-1]$ and $C[h-j,h]$. The edges at the tangent points border cells of size at most $1$. So a cell as in the first statement borders no removed edge, and it is bounded. A cell of size at most $h-2$ is not of both kinds, so it borders only one removed edge.
+
+(c) The first statement holds by the definition of $M$, since $a\ne0$; for $a=h$ the first edge lies on $\lambda_h^+$, and for $a=h+1$ the second one lies on $\lambda_0^-$. The cells are given by Lemma~\ref{lem:star}(c): the first edge borders $C[a+1,a+h-1]$ and $C[a,a+h-1]$, the second $C[a+1,a+h-1]$ and $C[a+1,a+h]$. The cell $C[a+1,a+h-1]$ has size $h-1$ and is bounded. It borders a removed edge only for $a=-1$ and $a=1$, and there it is united only with the bounded cell $C[1,h-2]$ or $C[2,h-1]$ by~(b). So it lies in a mesh face.
+
+(d) Let $C[a,b]$ be a cell whose closure contains $x$, and let $s$ be its size. The change of the lines in Lemma~\ref{lem:star}(d) moves a crossing at distance at most $3.1$ from the origin by less than $1/q$, since the sine of the angle between two of the lines is at least $2/q$. Before the change the corners of the cells of size at most $1$ have distance at most $1/\cos(2\pi/q)$ from the origin. So $s\ge2$. By Lemma~\ref{lem:star}(d) we have $\cos(\pi(s-1)/q)\ge1/3.003$, so $s-1<0.4q$. By~(b) the mesh face $F$ of $x$ consists of $C[a,b]$ and at most one more cell, of size $s\pm1$.
+
+Consider first the unchanged lines, and let $(r,\varphi)$ be the polar coordinates of a point of $F$ and $\beta=\arccos(1/r)$. Then $\beta<\pi(s+2)/q$, so $1/r>1/3.003-3\pi/q$ and $r<3.1$. In a cell $C[a,b]$ the number $\varphi-\beta$ lies between $\alpha_{a-1}$ and $\alpha_a$, and $\varphi+\beta$ between $\alpha_b$ and $\alpha_{b+1}$. So on $F$ each of $\varphi$ and $\beta$ varies by at most $3\pi/q$. Since $r=1/\cos\beta$ has the derivative $r\sqrt{r^2-1}$, the diameter of $F$ is at most $(3\pi/q)\bigl(3.1+3.1\sqrt{3.1^2-1}\bigr)<115/q$. The change of the lines moves the corners of the convex set $F$ by less than $1/q$, so afterwards the diameter is less than $117/q$.
+\end{proof}
+
+\section{A criterion for the drawings with the fewest links}\label{sec:criterion}
+
+In this section we describe the lines of the construction, state five conditions on their position and show that the drawings with $K$ links are determined up to the choices at the switches. Figure~\ref{fig:instance} in Section~\ref{sec:proofA} shows the objects of this section in an example with one switch.
+
+\paragraph{The lines.} There are $N$ switches. The switch $g$ has twelve \emph{gadget lines}, one for each of its \emph{ends} $e=0,\dots,11$. Six of the ends are \emph{in-ends} and six are \emph{out-ends}. A bijection from all out-ends to all in-ends is given; its $6N$ pairs $(o,n)$ are the \emph{connections}. For every end $e$ of $g$ there is a \emph{turn point} $P_{g,e}$ on its gadget line; we write $P_o$ for the turn point of the end $o$. For each connection $(o,n)$ there is a \emph{connector}, the line through $P_o$ and $P_n$. One connection $(o^*,n^*)$ is cut. Instead of its connector there are two connectors, one through $P_{o^*}$ and a point $A$ of $\lambda_0$ and one through a point $B$ of $\lambda_h$ and $P_{n^*}$. Here $A$ lies ahead of the crossing of $\lambda_0$ with $\lambda_{-1}$, and $B$ lies behind the crossing of $\lambda_h$ with $\lambda_{h+1}$. Together with the $q$ frame lines there are
+\[
+K=q+12N+(6N+1)=q+18N+1
+\]
+lines $\ell_1,\dots,\ell_K$. We assume that they are in general position. The \emph{inner lines} are the gadget lines, the connectors, $\lambda_0$ and $\lambda_h$; so all lines except the mesh lines are inner lines.
+
+Let $\mathcal Z$ be the set that consists of the $N$ switches and of the $12N+2$ turn points $P_{g,e}$, $A$ and $B$. A line is \emph{incident} with a turn point if it is one of the two lines that meet there, and with a switch if it is one of its twelve gadget lines.
+
+\paragraph{Templates.} Let a pairing of the twelve ends be given for every switch. The \emph{template} of these pairings is the following system of $K$ links: the $q-2$ mesh links; the part of $\lambda_0$ from $p_{h+1}$ to $A$ and the part of $\lambda_h$ from $p_h$ to $B$; on every connector the segment between its two turn points; on every gadget line the segment from its turn point to the common point with the gadget line of the paired end. Every end of a link is the end of exactly one other link. So the template is a system of closed polygons.
+
+\paragraph{Conditions.} The zones and routes in the following conditions depend only on the lines, not on the pairings.
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item[(H1)] The frame lines have the type of Lemma~\ref{lem:star}.
+\item[(H2)] For every $\zeta\in\mathcal Z$ there is a mesh face $G_\zeta$, the \emph{zone} of $\zeta$, that contains all common points of the lines incident with $\zeta$. The zones are pairwise different. For every inner line $\ell_i$ let the \emph{route} $R_i$ be the part of its template link outside the zones of the points and switches with which it is incident and, for $\lambda_0$ and $\lambda_h$, outside $M$. If $\ell_i$ is not incident with $\zeta$, then no template link on $\ell_i$ meets $G_\zeta$, and $\ell_i$ meets no line incident with $\zeta$ inside $G_\zeta$. No route meets the unbounded component of $\R^2\setminus M$. No zone is one of the faces $F_a$ $(a\ne0)$ of Lemma~\ref{lem:mesh}(c), and no route meets one of them.
+\item[(H3)] For every $\zeta\in\mathcal Z$ and every line $\ell_i$ incident with $\zeta$ there is a mesh face $F$ with the following properties. It is not a zone, no route meets it, and its border consists of parts of mesh links. If we go along $\ell_i$ from $G_\zeta$ in the direction away from $R_i$, we cross $F$, and we meet no inner line from the point where we leave $G_\zeta$ to the point where we leave $F$. The segment between these two points is the \emph{overshoot} of $\ell_i$ at $\zeta$, and $F$ is its \emph{blocking face}.
+\item[(H4)] On every line $s\ge3$ spots are chosen, for a mesh line on its mesh link and for an inner line on its route. The routes cut the mesh faces that are not zones into \emph{regions}. Every spot lies on the common border of two regions, and the $2sK$ regions at all spots are pairwise different. For every mesh line, its crossings with the overshoots of~(H3) and its edges on the borders of the blocking faces lie between two of its spots.
+\item[(H5)] Any three collinear spots lie on a common line $\ell_i$.
+\end{enumerate}
+
+Every route is a segment whose ends lie on the borders of zones, or on $M$ for one end of $R_0$ and of $R_h$, where $R_0$ and $R_h$ are the routes on $\lambda_0$ and $\lambda_h$. As the mesh faces are convex, a route meets a mesh face that is not a zone in a chord or not at all.
+
+\paragraph{Valid pairings.} Let $g$ be a switch and $V$ a closed convex neighbourhood in $G_g$ of the $66$ crossings of its gadget lines. The twelve gadget lines, followed from $V$ towards their turn points, cut $G_g\setminus V$ into twelve parts, the \emph{sectors}. A pairing of the ends of $g$ cuts each of the twelve gadget lines at its common point with the line of the paired end; let $W$ be the union of the parts from these points towards the turn points. The pairing is \emph{valid} if every component of $G_g\setminus W$ contains exactly one of the twelve sectors.
+
+\paragraph{The points.} The set $S$ consists of the following points, which lie on none of the $K$ lines: one point in every region; for every turn point one point in each of the two parts into which the two template links cut its zone; and for every switch one point in each of its twelve sectors. In the regions at the spots these are the points $x^+,x^-$ of Lemma~\ref{lem:forcing} with $\delta$ small enough for $r=0$ (Section~\ref{sec:proofB} takes $\delta$ smaller).
+
+\begin{proposition}\label{prop:criterion}
+Let the lines, the spots and $S$ be as above, and assume \textup{(H1)--(H5)}. Then $L(S)\ge K$. If all pairings are valid and their template is one closed curve, then it is a straight-line sona drawing of $S$ with $K$ links. Conversely, if $S$ has a straight-line sona drawing with $K$ links, then this drawing determines a valid pairing for every switch such that the template of these pairings is one closed curve.
+\end{proposition}
+
+\begin{proof}
+The first statement is Lemma~\ref{lem:forcing}(a) with $r=0$. For the second one, consecutive links of the template lie on different lines and the lines are in general position, so the template crosses itself only properly. It contains $M$, because $A$ and $B$ lie beyond the ends of $\lambda_0^-$ and $\lambda_h^+$. So its faces are the unbounded component of $\R^2\setminus M$, which contains no point of $S$, and the parts into which the inner links cut the mesh faces. These parts are the regions, the two parts of the zone of each turn point, and in the zone of a switch the components of $G_g\setminus W$. Each of them contains exactly one point of $S$, for the last ones because the pairing is valid.
+
+Conversely, let $P$ be a straight-line sona drawing of $S$ with $K$ links. By Lemma~\ref{lem:forcing} there is exactly one link $\hat\ell_i$ for every line $\ell_i$, which we also call $\hat\lambda_j$ if $\ell_i$ is the frame line $\lambda_j$. It serves all spots of $\ell_i$, and the lines $\ell'_i$ that contain the links have the same type with $S$ as the lines $\ell_i$. All statements below concern only this type. We therefore write $\ell_i$ for $\ell'_i$ and use the names $\lambda_i$, $M$, $G_\zeta$, $R_i$ and so on for the corresponding objects. A vertex of $P$ is the common point of two of the lines, and the links on both lines end there. The link $\hat\ell_i$ passes through the edges of all spots of $\ell_i$. In particular, $\hat\ell_i$ contains points of $R_i$ if $\ell_i$ is an inner line.
+
+\emph{Step 1: no overshoot.} Let $\ell_i$ be incident with $\zeta$. We claim that $\hat\ell_i$ does not leave $G_\zeta$ in the direction away from $R_i$. Suppose it does. It contains a point of $R_i$, so it passes through $G_\zeta$ and enters the overshoot of (H3). There $\ell_i$ meets no inner line. By (H4) its crossings with mesh lines lie between two spots of these lines and hence in the interior of the links on these lines; so none of them is a vertex of $P$. Hence $\hat\ell_i$ has no end on the overshoot, and it crosses the blocking face $F$ completely. The border of $F$ lies between spots of mesh lines, so it is contained in $P$. Therefore $P$ cuts $F$ into at least two parts, which are bounded faces of $P$ or unions of such faces, and each contains a point of $S$. But no route meets $F$, so $F$ is a single region and contains only one point of $S$. This is a contradiction.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.62,zone/.style={gray!22},face/.style={gray!55},mesh/.style={very thin},inn/.style={line width=1.3pt},shot/.style={line width=1.1pt,dashed}]
+\draw[gray!60,very thin] (-6.5,-4.03) rectangle (6.5,4.03);
+\fill[zone] (3.989,-1.89)--(2.542,0.822)--(0.381,-1.363)--(1.859,-3.859)--cycle;
+\fill[face] (2.542,0.822)--(1.005,3.703)--(-1.185,1.281)--(0.381,-1.363)--cycle;
+\draw[mesh] (4.415,4.03)--(6.5,-0.335) (0.831,4.03)--(5.132,-4.03) (-2.813,4.03)--(1.961,-4.03)
+(-6.5,3.974)--(-1.264,-4.03) (-6.5,-1.334)--(-4.56,-4.03) (5.851,-4.03)--(6.5,-3.481) (1.675,-4.03)--(6.5,0.433)
+(-2.256,-4.03)--(5.715,4.03) (-5.989,-4.03)--(1.301,4.03) (-6.5,-0.326)--(-2.9,4.03);
+\draw[inn] (5.332,-4.03)--(1.971,-1.489);
+\draw[inn] (1.971,-1.489)--(-0.038,-4.03);
+\draw[shot] (1.971,-1.489)--(-1.395,1.054);
+\foreach \p in {{(0.169,-3.768)},{(6.38,-2.302)},{(4.811,0.863)},{(3.507,-3.723)},{(4.005,-2.544)},{(0.787,1.936)},{(-0.145,3.683)},{(-1.508,-1.929)},{(-3.258,1.39)},{(-3.301,-2.615)},{(-5.211,-1.492)},{(3.003,-1.168)},{(2.383,-2.619)}}
+\fill \p circle (2.1pt);
+\end{tikzpicture}
+\caption{Step 1 at a turn point of the set of Example~\ref{ex:instance}. Two links (thick) meet in the zone (light grey), which contains two points of $S$. If one of them ran on (dashed), it would cut the blocking face (dark grey) into two parts, but this face contains one point only. The thin lines are mesh links. The dot on the left thick line stands for the two points at a spot.}\label{fig:over}
+\end{figure}
+
+\emph{Step 2: the mesh is contained in $P$.} All crossings of a frame line $\lambda_i$ with other frame lines lie between its two tips. Suppose that the link $\hat\lambda_i$ of a frame line goes beyond a tip. By Step~1 this is not the tip $p_0$. Then $\hat\lambda_i$ ends beyond the tip at a crossing with a gadget line or a connector $\ell_j$, and this point belongs to $\hat\ell_j$. It lies in the unbounded component of $\R^2\setminus M$, since beyond the tip $\lambda_i$ borders only unbounded cells and does not belong to $M$. By Step~1 the link $\hat\ell_j$ is contained in the union of $R_j$ and two closed zones, and this contradicts (H2). So no link of a frame line goes beyond a tip, and
+\begin{equation}\label{eq:inside}
+P\subseteq M\cup\bigcup_iR_i\cup\bigcup_{\zeta\in\mathcal Z}\cl{G_\zeta}.
+\end{equation}
+In particular $P$ does not meet the unbounded component $U$ of $\R^2\setminus M$, and by (H2) it does not meet the faces $F_a$ with $a\ne0$.
+
+Let $a\ne0$, and let $E=(a,+,h-1)$ be the edge of $\lambda_a$ at the tip $p_a$. It borders $U$ and $F_a$, and no frame line crosses it. By (H2) no route and no closed zone contains an interior point of $E$, because it would then meet $F_a$ or $U$. So no link other than $\hat\lambda_a$ meets the interior of $E$. If $\hat\lambda_a$ did not contain $E$, then $P$ would miss a part of $E$, and $U$ and $F_a$ would lie in the same face of $P$, the unbounded one. But $F_a$ contains a point of $S$, since it is not a zone. So $\hat\lambda_a$ contains $E$. In the same way $\hat\lambda_{a+h}$ contains the edge $(a+h,-,h-1)$. Both links reach $p_a$ and do not go beyond it.
+
+For a mesh line $\lambda_i$ we apply this to $a=i$ and $a=i-h$ and get $\hat\lambda_i=[p_{i-h},p_i]$. For $a=h+1$ and $a=h$ we get that $\hat\lambda_0$ ends at $p_{h+1}$ and $\hat\lambda_h$ at $p_h$. The spots of $\lambda_0$ and $\lambda_h$ lie on their routes, so $\hat\lambda_0$ contains $\lambda_0^-$ and $\hat\lambda_h$ contains $\lambda_h^+$. Thus $M\subseteq P$, and the vertices of $P$ on $M$ are the tips $p_a$, $a\ne0$.
+
+\emph{Step 3: counting in the mesh faces.} Let $F$ be a mesh face that is not a zone. Let $n_F$ be the number of the routes that meet $F$ and $\chi_F$ the number of their crossings in $F$. The routes meet the convex face $F$ in $n_F$ chords and cut it into $1+n_F+\chi_F$ regions, so $F$ contains $1+n_F+\chi_F$ points of $S$. The closed curve $P$ contains the border of $F$, and it has no vertex there except tips. So $P\cap F$ consists of arcs that run from border to border. Let $n$ be their number and $\chi$ the number of their crossings in $F$. By Euler's formula $P$ cuts $F$ into $1+n+\chi$ parts. Each part is a face of $P$ and contains exactly one point of $S$, so
+\[
+n+\chi=n_F+\chi_F .
+\]
+By \eqref{eq:inside}, $P\cap F$ lies on the routes. The ends of the arcs are different ends of the $n_F$ chords, because $P$ crosses the border of $F$ at such an end only along one link. So $n\le n_F$. Every crossing of the arcs is one of the $\chi_F$ crossings of the chords, so $\chi\le\chi_F$. Hence $n=n_F$ and $\chi=\chi_F$. So every end of a chord is used, and all $\chi_F$ common points of chords are crossings of $P$ and not vertices. It follows that $P$ has no vertex in $F$ and that $P\cap F$ is the union of the $n_F$ chords.
+
+\emph{Step 4: the zones.} By Step~3 every route is contained in $P$. So $\hat\ell_i$ enters the zones at both ends of $R_i$, for $\lambda_0$ and $\lambda_h$ the zone at $A$ or $B$. By Step~1 it does not leave them on the other side, and it has no end on the border of a zone, since the vertices of $P$ on $M$ are tips. So it ends inside the zone, at a common point with another line that is incident with the zone, and the link on that line ends there too. In the zone of a turn point this is the common point of its two lines. In the zone of a switch $g$ the twelve links are joined in pairs. This gives a pairing, and $P\cap G_g$ is the set $W$ of this pairing. The border of $G_g$ is contained in $P$, so the components of $G_g\setminus W$ are faces of $P$ and contain exactly one point of $S$ each. As the points of $S$ in $G_g$ are one in each sector, the pairing is valid. So $P$ is the template of valid pairings, and it is one closed curve.
+\end{proof}
+
+\section{The switch}\label{sec:switch}
+
+We give twelve lines for which exactly two pairings are valid. The ends are numbered $0,\dots,11$. The end $e$ has a base point $b_e$ and an outward direction $w_e$:
+\begin{center}\small
+\begin{tabular}{@{}c|cccccc@{}}
+$e$&0&1&2&3&4&5\\
+\hline
+$b_e$&$(1,2)$&$(-3,-3)$&$(1,1)$&$(4,-4)$&$(2,-5)$&$(1,5)$\\
+$w_e$&$(1,4)$&$(-6,-1)$&$(-1,1)$&$(-3,1)$&$(-2,5)$&$(-3,-5)$\\[3pt]
+$e$&6&7&8&9&10&11\\
+\hline
+$b_e$&$(-1,4)$&$(-2,-4)$&$(-1,-6)$&$(3,-3)$&$(3,1)$&$(2,3)$\\
+$w_e$&$(-3,-1)$&$(1,2)$&$(-5,-3)$&$(-2,-1)$&$(3,4)$&$(2,-3)$
+\end{tabular}
+\end{center}
+The \emph{ray} of $e$ comes from infinity along the points $b_e+uw_e$ with decreasing $u$. The twelve lines that contain the rays are in general position. For a pairing of the twelve ends we cut the two rays of each pair at the common point of their lines and obtain six \emph{wedges}, each with two infinite sides. Far away from the origin the twelve rays bound twelve \emph{far sectors}. We call the pairing valid if every face of the union of the six wedges contains exactly one of the far sectors.
+
+\begin{lemma}\label{lem:switch}
+Of the $10395$ pairings of the twelve ends exactly two are valid:
+\begin{align*}
+\OFF&=\{0\text{-}2,\;6\text{-}3,\;1\text{-}10,\;9\text{-}5,\;4\text{-}8,\;11\text{-}7\},\\
+\ON&=\{0\text{-}3,\;6\text{-}2,\;1\text{-}5,\;9\text{-}10,\;4\text{-}7,\;11\text{-}8\}.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+This is a finite statement about $12$ lines with integer coefficients, decided in exact arithmetic for each of the $11\cdot9\cdot7\cdot5\cdot3=10395$ pairings; see Section~\ref{sec:comp}. For a given pairing the condition can be checked as follows. If the six wedges have $\chi$ crossings in total, then their union has $7+\chi$ faces by Euler's formula. In a valid pairing there are twelve faces, so $\chi=5$. Moreover the union of the wedges is connected, since otherwise some face contains two far sectors. Conversely, if the union is connected, then every face contains at most one far sector, and with $\chi=5$ there are as many faces as sectors. So a pairing is valid if and only if its \emph{crossing graph}, whose vertices are the wedges and whose edges are the crossings, is a tree.
+
+For the two pairings of the lemma this can be seen in Figure~\ref{fig:switch}. In the pairing \OFF{} the five crossings are those of the rays $2,4$; $4,10$; $1,6$; $5,8$; $10,11$. In the pairing \ON{} they are those of the rays $1,6$; $3,6$; $0,7$; $5,8$; $5,9$. Both crossing graphs are trees.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.25,line join=round,s1/.style={line width=0.9pt},s2/.style={line width=0.9pt,densely dashed},s3/.style={line width=1.4pt,gray!75}]
+\begin{scope}
+\draw[thin] (-3,-1.2) circle (11.6);
+\draw[s1] (2.826,8.831)--(0.844,1.266)--(-7.884,9.322);
+\draw[s1] (-14.338,-3.651)--(-6.988,0.555)--(-13.593,3.527);
+\draw[s2] (-14.45,-3.062)--(0.426,-2.414)--(6.836,4.95);
+\draw[s2] (-12.633,-7.662)--(-4.747,-5.555)--(-7.972,-11.681);
+\draw[s3] (-4.138,10.344)--(1.808,-4.52)--(-11.742,-8.825);
+\draw[s3] (8.208,-4.19)--(1.952,3.903)--(4.018,8.036);
+\foreach \e/\w in {1/-173.6,6/-165,9/-146.1,8/-138.9,5/-115.4,11/-14.9,10/32.0,7/52.8,0/59.9,4/95.6,2/114.9,3/156.0} \node[font=\scriptsize] at ([shift={(-3,-1.2)}]\w:12.7) {$\e$};
+\foreach \w in {-169.3,-157.0,-142.5,-127.1,-65.2,8.5,42.4,56.3,77.7,105.3,135.4,172.6} \fill ([shift={(-3,-1.2)}]\w:11) circle (4.5pt);
+\end{scope}
+\begin{scope}[shift={(29.5,0)}]
+\draw[thin] (-3,-1.2) circle (11.6);
+\draw[s1] (2.826,8.831)--(-0.148,-2.523)--(-13.593,3.527);
+\draw[s1] (-14.338,-3.651)--(-1.677,3.593)--(-7.884,9.322);
+\draw[s2] (-14.45,-3.062)--(-3.176,-2.571)--(-7.972,-11.681);
+\draw[s2] (-12.633,-7.662)--(-1.568,-4.705)--(6.836,4.95);
+\draw[s3] (-4.138,10.344)--(0,0)--(4.018,8.036);
+\draw[s3] (8.208,-4.19)--(7.151,-2.823)--(-11.742,-8.825);
+\foreach \e/\w in {1/-173.6,6/-165,9/-146.1,8/-138.9,5/-115.4,11/-14.9,10/32.0,7/52.8,0/59.9,4/95.6,2/114.9,3/156.0} \node[font=\scriptsize] at ([shift={(-3,-1.2)}]\w:12.7) {$\e$};
+\foreach \w in {-169.3,-157.0,-142.5,-127.1,-65.2,8.5,42.4,56.3,77.7,105.3,135.4,172.6} \fill ([shift={(-3,-1.2)}]\w:11) circle (4.5pt);
+\end{scope}
+\end{tikzpicture}
+\caption{The two valid pairings of the switch, \OFF{} (left) and \ON{} (right), in the same circle. The wedges at positions $1$, $2$ and $3$ are drawn solid, dashed and grey. Each of the twelve faces contains one far sector, marked by a dot. To make the far crossing of the rays $1$ and $6$ visible, the exact figure is drawn after a projective map, which keeps lines and crossings.}\label{fig:switch}
+\end{figure}
+
+We use the ends $0,6,1,9,4,11$ as in-ends and $2,3,10,5,8,7$ as out-ends. In both valid pairings every pair consists of an in-end and an out-end. The switch has three \emph{positions}. In the state \OFF{} each position has two strands, a \emph{root strand} and a \emph{loop strand}, which lead from an in-end to an out-end:
+\begin{center}\small
+\begin{tabular}{@{}c|cc|cc@{}}
+position&root strand in \OFF&loop strand in \OFF&\multicolumn{2}{c}{in \ON}\\
+\hline
+$1$&$0\to2$&$6\to3$&$0\to3$&$6\to2$\\
+$2$&$1\to10$&$9\to5$&$1\to5$&$9\to10$\\
+$3$&$4\to8$&$11\to7$&$4\to7$&$11\to8$
+\end{tabular}
+\end{center}
+In the state \ON{} the two out-ends of every position are exchanged. The three positions always change together, which is the purpose of the switch.
+
+\section{The wiring}\label{sec:wiring}
+
+We are given an instance of X3C, or several disjoint copies of one. Its elements and triples are ordered, copy after copy. There is one switch for every triple $T$, and the three elements of $T$ are assigned to its three positions. For an element $x$ let $I_1,\dots,I_n$ be the pairs $(x,T)$ with $x\in T$ in the order of the triples. Each $I_p$ has a root strand and a loop strand, those of the position of $x$ in the switch of $T$. We now define the connections from out-ends to in-ends. They do not depend on the states. ``From a strand'' means from its out-end and ``to a strand'' means to its in-end, both in the state \OFF.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \emph{Root connections}: from the root strand of $I_p$ to the root strand of $I_{p+1}$ for $1\le p<n$; from the root strand of the last pair of $x$ to that of the first pair of the next element; and from the last pair of the last element to the first pair of the first element. The last one is the cut connection $(o^*,n^*)$.
+\item \emph{Loop connections}: from the loop strand of $I_{p+1}$ to the loop strand of $I_p$ for $1\le p<n$, and from the loop strand of $I_1$ to that of $I_n$. If $n=1$, this connection joins the two ends of the same loop strand.
+\end{itemize}
+Every out-end and every in-end is used once, so there are $6N$ connections. The \emph{block} of $x$ consists of the strands of $I_1,\dots,I_n$ and the connections that leave or enter them. Figure~\ref{fig:wiring} shows the wiring of one element.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.9cm,y=0.8cm,
+rt/.style={line width=1.1pt},lp/.style={line width=1.1pt,gray},bx/.style={draw,thin,dashed}]
+\newcommand{\con}{%
+\foreach \p in {1,2,3} \node[font=\scriptsize] at (4*\p-3,1.42) {$I_\p$};
+\foreach \p in {1,2,3} \draw[bx] (4*\p-3.9,0) rectangle (4*\p-2.1,1.2);}
+\begin{scope}
+\con
+\draw[rt] (-1,1)--(12,1); \draw[lp] (0.1,0.2)--(9.9,0.2) .. controls (10.6,0.2) and (10.6,-0.35) .. (9.9,-0.35)--(0.1,-0.35) .. controls (-0.6,-0.35) and (-0.6,0.2) .. (0.1,0.2);
+\node[above,font=\scriptsize] at (-0.6,1) {$a_0$};\node[above,font=\scriptsize] at (3,1) {$a_1$};\node[above,font=\scriptsize] at (7,1) {$a_2$};\node[above,font=\scriptsize] at (11,1) {$a_3$};
+\node[above,font=\scriptsize] at (3,0.2) {$b_1$};\node[above,font=\scriptsize] at (7,0.2) {$b_2$};\node[below,font=\scriptsize] at (5,-0.35) {$b_0=b_3$};
+\node[right,font=\small] at (12.1,0.6) {$j=0$};
+\end{scope}
+\begin{scope}[yshift=-2.25cm]
+\con
+\draw[rt] (-1,1)--(4.1,1) .. controls (5,1) and (5,0.2) .. (4.1,0.2)--(0.1,0.2) .. controls (-0.6,0.2) and (-0.6,-0.35) .. (0.1,-0.35)--(9.9,-0.35) .. controls (10.6,-0.35) and (10.6,0.2) .. (9.9,0.2)--(5.9,0.2) .. controls (5,0.2) and (5,1) .. (5.9,1)--(12,1);
+\node[right,font=\small] at (12.1,0.6) {$j=1$};
+\end{scope}
+\begin{scope}[yshift=-4.5cm]
+\con
+\draw[rt] (-1,1)--(0.1,1) .. controls (1,1) and (1,0.2) .. (0.1,0.2) .. controls (-0.6,0.2) and (-0.6,-0.35) .. (0.1,-0.35)--(9.9,-0.35) .. controls (10.6,-0.35) and (10.6,0.2) .. (9.9,0.2) .. controls (9,0.2) and (9,1) .. (9.9,1)--(12,1);
+\draw[lp] (1.9,1)--(8.1,1) .. controls (9,1) and (9,0.2) .. (8.1,0.2)--(1.9,0.2) .. controls (1,0.2) and (1,1) .. (1.9,1);
+\node[right,font=\small] at (12.1,0.6) {$j=2$};
+\end{scope}
+\end{tikzpicture}
+\caption{The wiring of an element in $n=3$ triples: all three switches \OFF{} (top), only the second one \ON{} (middle), the first and the third one \ON{} (bottom). The path through the block is black, closed curves that stay in the block are grey. The dashed boxes are the positions of the element in the three switches.}\label{fig:wiring}
+\end{figure}
+
+\begin{lemma}\label{lem:wiring}
+Give every switch the state \OFF{} or \ON. For an element $x$ let $j_x$ be the number of switches in the state \ON{} among those of the triples that contain $x$. Then the template consists of
+\[
+1+\sum_x|j_x-1|
+\]
+closed curves. In particular it is one closed curve if and only if the triples whose switches are \ON{} form an exact cover.
+\end{lemma}
+
+\begin{proof}
+The $q$ segments $[p_{i-h},p_i]$ form one closed polygon, which is opened at $p_0=\lambda_0\cap\lambda_h$ (Section~\ref{sec:mesh}). So the links on $\lambda_0$ and $\lambda_h$ and the mesh links form a path from $A$ to $B$. It replaces the cut connection and does not change the number of closed curves. We may therefore count the closed curves formed by the strands and the connections.
+
+Let $x$ be an element and $I_1,\dots,I_n$ as above. For $0\le p\le n$ let $a_p$ be the root connection that leaves $I_p$ and enters $I_{p+1}$, where $a_0$ enters the block of $x$ and $a_n$ leaves it. For $1\le p\le n-1$ let $b_p$ be the loop connection that leaves $I_{p+1}$ and enters $I_p$, and let $b_0=b_n$ be the one that leaves $I_1$ and enters $I_n$. If the switch of $I_p$ is \OFF, then $a_{p-1}$ is followed by $a_p$ and $b_p$ by $b_{p-1}$. If it is \ON, then $a_{p-1}$ is followed by $b_{p-1}$ and $b_p$ by $a_p$.
+
+Let $p_1<\dots<p_j$ be the indices $p$ at which the switch of $I_p$ is \ON. If $j=0$, then the path $a_0,a_1,\dots,a_n$ runs through the block, and $b_n,b_{n-1},\dots,b_1$ is a closed curve. If $j\ge1$, then the path that enters by $a_0$ is
+\[
+a_0,\dots,a_{p_1-1},\;b_{p_1-1},\dots,b_1,\;b_0=b_n,\;b_{n-1},\dots,b_{p_j},\;a_{p_j},\dots,a_n,
+\]
+and it leaves the block. For $v=1,\dots,j-1$ the connections
+\[
+a_{p_v},\dots,a_{p_{v+1}-1},\;b_{p_{v+1}-1},\dots,b_{p_v}
+\]
+form a closed curve. These are all connections of the block. So in every case one path leads through the block, and $|j-1|$ closed curves stay in it. The paths through all blocks form together one closed curve, which proves the formula. The number is $1$ if and only if $j_x=1$ for all $x$.
+\end{proof}
+
+\section{The placement}\label{sec:placement}
+
+We now place the lines such that (H1)--(H5) hold, for $t\ge1$ copies of an instance with $m$ triples and $N=tm$. We first choose \emph{limit points} on a grid and the \emph{limit lines} through them. The actual lines are close to the limit lines.
+
+\paragraph{Limit points and limit lines.} Let $\rho=1/(100t^2)$. For $k=1,\dots,t$ let
+\[
+\gamma_k=(x_k,\,2-x_k^2),\qquad x_k=\frac{2k-t-1}{8t},
+\]
+and let $D_k$ be the disc of radius $\rho$ around $\gamma_k$. The switches of copy $k$ and their turn points are placed in $D_k$. For every switch $g$ of copy $k$ and every end $e$ of $g$ we choose points
+\[
+z_g=\gamma_k+\frac{\rho}{320N}(a,b),\qquad P_{g,e}=z_g+\frac{u\rho}{520N}\,w_e,\qquad A=\Bigl(1,\frac32+\frac{u'}{40N}\Bigr),\quad B=\Bigl(-1,\frac32+\frac{u''}{40N}\Bigr)
+\]
+with integers $|a|,|b|\le40N$ and $1\le u,u',u''\le40N$, where $a,b$ depend on $g$ and $u$ depends on $g$ and $e$, and $w_e$ is the direction of Section~\ref{sec:switch}. These are the limit points. Their coordinates are integer multiples of $1/Q$ with $Q=832000\,t^2N$. Since $|w_e|<6.1$, the points of copy $k$ have distance less than $\rho(\sqrt2/8+6.1/13)<0.65\rho$ from $\gamma_k$ and lie in $D_k$. All limit points have first coordinates between $-1$ and $1$, those in the discs between $-1/2$ and $1/2$, and second coordinates between $1.4$ and $2.6$.
+
+The limit lines are the lines $L_{g,e}$ through $z_g$ with direction $w_e$, the lines through $P_o$ and $P_n$ for the connections $(o,n)$ that are not cut, the lines $P_{o^*}A$ and $BP_{n^*}$, and the lines $x=1$ and $x=-1$. They take the places of the gadget lines, the connectors, $\lambda_0$ and $\lambda_h$. Incidence is defined as in Section~\ref{sec:criterion}, with $z_g$ in the role of the switch $g$.
+
+\begin{lemma}\label{lem:greedy}
+The limit points can be chosen in polynomial time such that
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item[\textup{(i)}] no limit point lies on a limit line with which it is not incident, and
+\item[\textup{(ii)}] no limit line except $x=1$ and $x=-1$ is tangent to the unit circle.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We choose the points $z_g$, then the points $P_{g,e}$, then $A$, then $B$, one after the other. At each step we respect all conditions that concern the points and lines determined so far. A connector is determined when the second of its two limit points is chosen.
+
+For $z_g$ we exclude the at most $12(N-1)$ lines $L_{g',e}$ of earlier switches and the $24$ tangents of the unit circle with a direction $w_e$. Then $z_{g'}$ does not lie on $L_{g,e}$ either, because $L_{g,e}$ and $L_{g',e}$ are parallel. Each excluded line contains at most $80N+1$ of the $(80N+1)^2$ candidates, and $12(N-1)+24<80N+1$. So a candidate remains.
+
+For $P=P_{g,e}$ the $40N$ candidates lie on the line $L=L_{g,e}$. There are at most $18N$ earlier limit lines. Each one other than $L$ is different from $L$ as a set, because it is another line $L_{g,e'}$ or does not contain $z_g$ by (i). So it excludes at most one candidate. Suppose that the other limit point $P'$ of the connector at $P$ is already chosen. It is not on $L$ by (i). Hence each of the at most $13N$ lines from $P'$ to an earlier limit point and each of the two tangents from $P'$ contains at most one candidate, and we exclude these candidates too. In all at most $31N+2<40N$ candidates are excluded.
+
+For $A$ and then for $B$ the same argument applies to the lines $x=1$ and $x=-1$, which contain no earlier limit point, with $P_{o^*}$ and $P_{n^*}$ in the role of $P'$. It excludes at most $31N+2$ candidates for $A$ and, with one more line and one more point, at most $31N+4<40N$ candidates for $B$.
+\end{proof}
+
+\paragraph{Constants.} Let
+\[
+\kappa=\frac1{144Q^4},\qquad \eps=\frac{\kappa^3}{1000t},\qquad q=\text{the least odd integer }\ge\frac{600}{\eps}.
+\]
+The numbers $Q$ and $q$ are bounded by polynomials in $t$ and $m$. The limit points and limit lines satisfy the following.
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item[(F1)] \emph{A limit point has distance at least $\kappa$ from every limit line with which it is not incident, and two limit lines that are incident with the same limit point form an angle whose sine is at least $\kappa$.} Every limit line other than $x=\pm1$ passes through two limit points $u,v$ with $|u-v|<3$. The distance of a limit point $w$ from it is $|\det(u-w,v-w)|/|u-v|$. The determinant is a nonzero multiple of $Q^{-2}$, so the distance is at least $Q^{-2}/3$. The sine of the angle at $u$ between the lines to $v$ and $v'$ is $|\det(v-u,v'-u)|/(|v-u||v'-u|)\ge Q^{-2}/9$. The lines $x=\pm1$ have distance at least $1/2$ from the limit points that are not on them, and at $A$ and $B$ the sine is at least $\frac12/3$.
+\item[(F2)] \emph{Two different limit points have distance at least $1/Q$.}
+\item[(F3)] \emph{For every limit line other than $x=\pm1$ the distance $d$ from the origin satisfies $|d-1|\ge4\kappa$.} If the line passes through the limit points $u$ and $v$, then
+\[
+d^2-1=\frac{\det(u,v)^2-|u-v|^2}{|u-v|^2} .
+\]
+By Lemma~\ref{lem:greedy}(ii) this is not $0$. The numerator is a multiple of $Q^{-4}$, so $|d^2-1|\ge Q^{-4}/9$. Since $d<3$, we get $|d-1|\ge Q^{-4}/36=4\kappa$.
+\end{enumerate}
+
+\paragraph{Actual lines.} The lines of the construction are chosen as follows.
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item[(1)] The frame lines $\lambda_i$ are rational lines as in Lemma~\ref{lem:star}(d), with changes of at most $q^{-4}/200$ and $O(\log q)$ bits, and $\lambda_0$ is the line $x=1$. In the disc $|x|\le3$ the line $\lambda_h$ is within $20/q<\eps/2$ of the line $x=-1$.
+\item[(2)] For every limit point $\zeta$ we choose a rational point $\zeta^*$ within $\eps$ of it. We take $A^*$ on $\lambda_0$ and $B^*$ on $\lambda_h$, on no other frame line, and all other points on no frame line. This is possible, since a line contains at most $q+1$ of the $(q+1)^2$ points of a square grid, and each other frame line meets $\lambda_0$ and $\lambda_h$ in one point only.
+\item[(3)] The connectors are the lines through the corresponding points $P^*_{g,e}$, $A^*$, $B^*$.
+\item[(4)] The gadget line of the end $e$ of $g$ passes through $P^*_{g,e}$ and $z_g^*+\sigma b_e$, where $b_e$ is the base point of Section~\ref{sec:switch} and $\sigma>0$ is a small rational number, chosen in the proof of Lemma~\ref{lem:placement}.
+\item[(5)] Finally the $18N+1$ gadget lines and connectors are perturbed one after the other to bring all $K$ lines into general position. A row $(a,b,c)$ with $|b|\ge|a|$ is replaced by $(a+u\omega,b,c+v\omega)$ with integers $1\le u\le K$ and $1\le v\le K^2$ and a tiny rational number $\omega>0$; if $|a|>|b|$, we change $b$ instead of $a$. At most $K-1$ values of $u$ give a line parallel to another line, and for given $u$ and each crossing of two other lines at most one $v$ gives a line through this crossing. So suitable $u$ and $v$ exist.
+\end{enumerate}
+The numbers $\sigma$ and $\omega$ have to be so small that finitely many strict inequalities hold, which involve numbers of polynomially many bits. A nonzero value of such an expression is at least $2^{-p}$ with a polynomial $p$ in $m$ and $t$. So $\sigma$ and $\omega$ can be chosen with polynomially many bits.
+
+\begin{lemma}\label{lem:close}
+In the disc $|x|\le3$ every inner line is within $\kappa^2/30$ of its limit line and vice versa: each point of one of them in the disc has distance less than $\kappa^2/30$ from the other line.
+\end{lemma}
+
+\begin{proof}
+For $\lambda_0$ and $\lambda_h$ this holds by (1). Every other limit line passes through two limit points $u,v$ with $|u-v|\ge1/Q>\kappa$. The actual line passes through points within $2\eps$ of $u$ and of $v$, including the changes in (4) and (5). A point $u+\tau(v-u)$ of the disc has $|\tau|\le6/\kappa$ and moves by at most $2\eps(1+2|\tau|)\le26\eps/\kappa=0.026\,\kappa^2/t$. The same estimate holds with the two lines exchanged.
+\end{proof}
+
+\begin{lemma}\label{lem:placement}
+Let $m,t\ge1$. With $s=2t+2$ spots on every line, \textup{(H1)--(H5)} hold for the lines above. The lines, the spots and a set $S$ as in Section~\ref{sec:criterion} are computed in polynomial time, and $S$ can be chosen without three points on a line.
+\end{lemma}
+
+\begin{proof}
+(H1) is Lemma~\ref{lem:star}(d).
+
+\emph{Zones.} Let $G_\zeta$ be the mesh face that contains $\zeta^*$, where $\zeta$ is a turn point or, with $z_g$ for $g$, a switch. By Lemma~\ref{lem:mesh}(d) its diameter is at most $600/q\le\eps$, so it lies within $2\eps$ of $\zeta$. By (F2) the zones are different, and by (F1) and Lemma~\ref{lem:close} no inner line meets the zone of a point with which it is not incident, because $\kappa-\kappa^2/30>2\eps$. The common point of the two lines at a turn point $\zeta$ is $\zeta^*$, up to the perturbation in (5), and lies in $G_\zeta$. For a switch $g$ we magnify the picture by the factor $1/\sigma$ about $z_g^*$. The gadget lines become lines through the points $b_e$, whose directions differ from those of the $w_e$ by less than $10^{-9}$ for small $\sigma$, since $|P_{g,e}-z_g|\ge1/Q$. This does not change the type of the twelve lines of Section~\ref{sec:switch}, because their rows have entries of absolute value less than $100$ and their determinants are nonzero integers. So the $66$ crossings of the gadget lines lie within $c_0\sigma$ of $z_g^*$ with an absolute constant $c_0$, for small $\sigma$ inside $G_g$, and outside a slightly larger disc the lines, followed towards their turn points, come in the same cyclic order as the twelve rays of Section~\ref{sec:switch}.
+
+\emph{An estimate.} Let $\ell_i$ be an inner line incident with $\zeta\in\mathcal Z$, and let $y$ be a point of $\ell_i$ with $\kappa/4\le|y-\zeta|\le\kappa/2$, on either side of $\zeta$. Then
+\begin{equation}\label{eq:estimate}
+\parbox{0.86\textwidth}{$y$ lies in no zone and has distance more than $\eps$ from every template link on an inner line other than $\ell_i$, and if $y$ lies on the side of $\zeta$ away from $R_i$, also from the template link on $\ell_i$.}
+\end{equation}
+To see this, we compare with the limit lines. By Lemma~\ref{lem:close} the point $y$ and the lines move by at most $\kappa^2/30$, and the ends of the links are within $2\eps$ of limit points. Let $\ell_j$ be another inner line. If it is not incident with $\zeta$, its limit line has distance at least $\kappa-\kappa/2$ from the limit position of $y$, up to these errors. If it is incident with $\zeta$, its limit line forms with that of $\ell_i$ an angle whose sine is at least $\kappa$, so the distance is at least $(\kappa/4)\kappa$. If $y$ is on the side away from $R_i$, its distance from the link on $\ell_i$ is at least $\kappa/4$, up to the errors. So all these distances are at least $\kappa^2/4-3\kappa^2/30-6\eps>\eps$. The zone of $\zeta$ lies within $2\eps$ of $\zeta$ and does not contain $y$. If $\zeta'\ne\zeta$ is incident with $\ell_i$, then $|\zeta'-y|\ge1/Q-\kappa/2>2\eps$. If $\zeta'$ is not incident with $\ell_i$, then its distance from $\ell_i$ is at least $\kappa-\kappa^2/30>2\eps$. So $y$ is in no zone.
+
+(H2) All points $\zeta^*$ lie in the rectangle $[-1.01,1.01]\times[1.4,2.6]$, whose points have distance between $1.4$ and $2.9$ from the origin. It contains the template links on the gadget lines and connectors. The routes on $\lambda_0$ and $\lambda_h$ run from the neighbourhood of the tangent points $(1,0)$ and $(-1,0)$ up to $A^*$ and $B^*$. So all zones and routes lie in the disc $|x|\le3$. By Lemma~\ref{lem:star}(d) a cell that meets this disc has size at most $0.4q+1$, because $1/\cos(0.4\pi)>3.2$. So this cell and the cells that are united with it are bounded, and the disc does not meet the unbounded component of $\R^2\setminus M$. The faces $F_a$ consist of cells of size at least $h-2$, whose points have distance more than $100$ from the origin. The remaining statements were shown above for the zones.
+
+(H3) Let $\ell_i$ be incident with $\zeta$. Choose a point $y$ on $\ell_i$, not on $M$, on the side of $\zeta$ away from $R_i$ with $0.4\kappa\le|y-\zeta|\le0.5\kappa$, and let $F$ be the mesh face that contains $y$. Its diameter is at most $\eps$. By \eqref{eq:estimate} no route meets $F$, and $F$ is not a zone. All its points have second coordinate larger than $1$, while the points of $\lambda_0^-$ and $\lambda_h^+$ have second coordinate less than $1$. So the border of $F$ lies on mesh links. Between $G_\zeta$ and the point where $\ell_i$ leaves $F$ all points of $\ell_i$ are within $0.6\kappa$ of $\zeta$. There $\ell_i$ meets no inner line that is not incident with $\zeta$ by (F1), and it meets the lines incident with $\zeta$ inside $G_\zeta$.
+
+(H4) \emph{Inner lines.} Let $\zeta$ be a turn point or switch at an end of $R_i$, with $\zeta=A$ for $\lambda_0$ and $\zeta=B$ for $\lambda_h$. The points $y$ of $R_i$ with $\kappa/4\le|y-\zeta|\le\kappa/2$ form a segment of length about $\kappa/4$. By \eqref{eq:estimate} the mesh faces that it meets are not zones, and no other route meets them. Their diameter is at most $\eps$, so there are more than $\kappa/(4\eps)-3=250t/\kappa^2-3>2t+2$ of them. We choose $2t+2$ of these faces and in each of them a spot on $R_i$. The route $R_i$ cuts such a face into two regions, and different lines use different faces.
+
+\emph{Mesh lines.} We use the edges $(i,\pm,j)$ with $j=h-3v$, $1\le v\le4(t+1)$. By Lemmas~\ref{lem:star}(c) and~\ref{lem:mesh}(b) such an edge borders a cell of size $j$ and one of size $j+1$, and two cells in one mesh face have sizes that differ by $1$. So edges with different values of $j$ border different mesh faces. Fix $j$. A cell of size $j$ or $j+1$ borders only one of the edges $(i,+,j)$, $i\in\Z_q$. The mesh faces that contain cells of both sizes are $C[1,j]\cup C[0,j]$, which borders only the one with $i=0$, a removed edge, and $C[h-j,h-1]\cup C[h-j,h]$, which borders those with $i=h-j-1$ and $i=h-j$. So the edges $(i,+,j)$ of the mesh lines $\lambda_i$ with $i\ne h-j$ border pairwise different mesh faces, two each. By reflection the same holds for the edges $(i,-,j)$ with $i\ne j$.
+
+We assign two of the $4(t+1)$ values of $j$ to each of $t+1$ spots on the $+$ side and $t+1$ spots on the $-$ side. Every mesh line has these spots on its edges with the first value. The one exception, $i=h-j$ or $i=j$, takes the edge with the second value, which no other line uses.
+
+All cells used for spots of mesh lines, and the cells united with them, have size at least $h-12(t+1)-1>0.4q+1$. By Lemma~\ref{lem:star}(d) their points have distance more than $3.2$ from the origin, so they are no zones and no route meets them. Hence the regions at these spots are whole mesh faces, all different from each other and from the regions at the spots of inner lines. Every mesh line has
+\begin{equation}\label{eq:sides}
+t+1\text{ spots on each side of its tangent point, at distance more than }3.2\text{ from the origin.}
+\end{equation}
+The blocking faces and the overshoots lie in the disc $|x|\le3$. So the crossings and edges mentioned in (H4) lie between two spots of the mesh line.
+
+(H5) We choose the spots one after the other in the interiors of edges of the arrangement of all $K$ lines. A new spot on $\ell_i$ has to avoid the lines through two earlier spots that are not both on $\ell_i$. Each of these lines excludes at most one point. So one of polynomially many rational candidates works.
+
+\emph{The set $S$.} We choose the points of $S$ that do not belong to spots, then $\delta$ according to Lemma~\ref{lem:forcing}, and then the points $x^+,x^-$ at the spots. Each point is chosen in a non-empty open set. We choose them one after the other and avoid the lines through two earlier points. So no three points of $S$ lie on a line. If the template for some valid pairings has $\chi$ crossings, it has $\chi+1$ bounded faces, so $|S|=\chi+1<K^2$. All numbers have polynomially many bits, and all steps take polynomial time.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:A} and an explicit set}\label{sec:proofA}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Let an instance of X3C with $m$ triples be given. We take $t=1$, the connections of Section~\ref{sec:wiring} and the lines and points of Section~\ref{sec:placement}. This gives in polynomial time a set $S$ of rational points without three points on a line, and the integer $K=q+18m+1$. By Lemma~\ref{lem:placement} the conditions (H1)--(H5) hold.
+
+The valid pairings in the sense of Section~\ref{sec:criterion} are the two pairings of Lemma~\ref{lem:switch}. Indeed, the gadget lines of a switch $g$ have the type of the twelve lines of Section~\ref{sec:switch}, the zone $G_g$ is convex and contains all their crossings, and the lines leave it towards their turn points in the cyclic order of the twelve rays. So the components of $G_g\setminus W$ and the sectors correspond to the faces of the six wedges and the far sectors.
+
+By Proposition~\ref{prop:criterion} we have $L(S)\ge K$, and $L(S)\le K$ holds if and only if the switches have states for which the template is one closed curve. By Lemma~\ref{lem:wiring} this is the case if and only if the instance is solvable.
+\end{proof}
+
+The number $q$ of this proof is very large, because the estimates of Section~\ref{sec:placement} are generous. The conditions (H1)--(H5) can be satisfied with far fewer frame lines.
+
+\begin{example}\label{ex:instance}
+Consider the instance of X3C with one triple, $X=T_1$. With $q=141$ frame lines there are $K=141+18+1=160$ lines. We found $19$ gadget lines and connectors and $480$ spots, three on each line, for which (H1)--(H5) hold. They give an explicit set $S$ of $10708$ points, of which $960$ form the pairs at the spots and $40$ lie in the $15$ zones. The two points of a pair have distance about $10^{-40}$ from the spot. By Proposition~\ref{prop:criterion},
+\[
+L(S)=160 .
+\]
+The drawing with $160$ links belongs to the state \ON. It has $10707$ crossings. Figure~\ref{fig:instance} shows its central part. In the state \OFF{} the template has the same number of links and one point of $S$ in every bounded face, but it consists of four closed curves, as Lemma~\ref{lem:wiring} predicts with $j_x=0$ for the three elements.
+
+Proposition~\ref{prop:criterion} uses the mesh only through (H1)--(H5) and Lemma~\ref{lem:mesh}(a)--(c), which hold for all odd $q\ge7$. So the assumption $q\ge2000$ in Lemma~\ref{lem:mesh}(d) plays no role here.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.85,mesh/.style={gray!60,line width=0.15pt},inn/.style={line width=0.8pt,line join=round}]
+\draw[mesh] (-0.958,-1.9)--(-1.066,2.95) (0.869,2.95)--(1.086,-1.9) (-0.875,-1.9)--(-1.2,2.95)
+(0.74,2.95)--(1.174,-1.9) (-0.794,-1.9)--(-1.336,2.95) (0.612,2.95)--(1.265,-1.9) (-0.714,-1.9)--(-1.476,2.95)
+(0.485,2.95)--(1.358,-1.9) (-0.634,-1.9)--(-1.62,2.95) (0.357,2.95)--(1.456,-1.9) (-0.556,-1.9)--(-1.769,2.95)
+(0.229,2.95)--(1.557,-1.9) (-0.477,-1.9)--(-1.923,2.95) (0.099,2.95)--(1.663,-1.9) (-0.399,-1.9)--(-2.083,2.95)
+(-0.031,2.95)--(1.775,-1.9) (-0.32,-1.9)--(-2.25,2.95) (-0.165,2.95)--(1.892,-1.9) (-0.241,-1.9)--(-2.426,2.95)
+(-0.301,2.95)--(2.016,-1.9) (-0.16,-1.9)--(-2.611,2.95) (-0.441,2.95)--(2.147,-1.9) (-0.078,-1.9)--(-2.807,2.95)
+(-0.585,2.95)--(2.288,-1.9) (0.005,-1.9)--(-2.85,2.684) (-0.735,2.95)--(2.3,-1.689) (0.091,-1.9)--(-2.85,2.385)
+(-0.891,2.95)--(2.3,-1.484) (0.18,-1.9)--(-2.85,2.118) (-1.055,2.95)--(2.3,-1.299) (0.273,-1.9)--(-2.85,1.879)
+(-1.229,2.95)--(2.3,-1.131) (0.37,-1.9)--(-2.85,1.66) (-1.414,2.95)--(2.3,-0.977) (0.473,-1.9)--(-2.85,1.46)
+(-1.612,2.95)--(2.3,-0.833) (0.582,-1.9)--(-2.85,1.274) (-1.826,2.95)--(2.3,-0.699) (0.698,-1.9)--(-2.85,1.1)
+(-2.06,2.95)--(2.3,-0.573) (0.825,-1.9)--(-2.85,0.936) (-2.318,2.95)--(2.3,-0.453) (0.964,-1.9)--(-2.85,0.781)
+(-2.605,2.95)--(2.3,-0.338) (1.118,-1.9)--(-2.85,0.633) (-2.85,2.901)--(2.3,-0.227) (1.291,-1.9)--(-2.85,0.491)
+(-2.85,2.702)--(2.3,-0.12) (1.489,-1.9)--(-2.85,0.353) (-2.85,2.515)--(2.3,-0.016) (1.719,-1.9)--(-2.85,0.22)
+(-2.85,2.338)--(2.3,0.086) (1.993,-1.9)--(-2.85,0.09) (-2.85,2.169)--(2.3,0.186) (2.3,-1.89)--(-2.85,-0.037)
+(-2.85,2.009)--(2.3,0.285) (2.3,-1.76)--(-2.85,-0.163) (-2.85,1.855)--(2.3,0.382) (2.3,-1.636)--(-2.85,-0.287)
+(-2.85,1.707)--(2.3,0.48) (2.3,-1.517)--(-2.85,-0.41) (-2.85,1.565)--(2.3,0.577) (2.3,-1.402)--(-2.85,-0.533)
+(-2.85,1.426)--(2.3,0.675) (2.3,-1.291)--(-2.85,-0.657) (-2.85,1.292)--(2.3,0.774) (2.3,-1.183)--(-2.85,-0.78)
+(-2.85,1.16)--(2.3,0.873) (2.3,-1.077)--(-2.85,-0.905) (-2.85,1.032)--(2.3,0.974) (2.3,-0.974)--(-2.85,-1.032)
+(-2.85,0.905)--(2.3,1.077) (2.3,-0.873)--(-2.85,-1.16) (-2.85,0.78)--(2.3,1.183) (2.3,-0.774)--(-2.85,-1.292)
+(-2.85,0.657)--(2.3,1.291) (2.3,-0.675)--(-2.85,-1.426) (-2.85,0.533)--(2.3,1.402) (2.3,-0.577)--(-2.85,-1.565)
+(-2.85,0.41)--(2.3,1.517) (2.3,-0.48)--(-2.85,-1.707) (-2.85,0.287)--(2.3,1.636) (2.3,-0.382)--(-2.85,-1.855)
+(-2.85,0.163)--(2.3,1.76) (2.3,-0.285)--(-2.525,-1.9) (-2.85,0.037)--(2.3,1.89) (2.3,-0.186)--(-2.151,-1.9)
+(-2.85,-0.09)--(2.3,2.026) (2.3,-0.086)--(-1.849,-1.9) (-2.85,-0.22)--(2.3,2.17) (2.3,0.016)--(-1.599,-1.9)
+(-2.85,-0.353)--(2.3,2.321) (2.3,0.12)--(-1.386,-1.9) (-2.85,-0.491)--(2.3,2.483) (2.3,0.227)--(-1.202,-1.9)
+(-2.85,-0.633)--(2.3,2.655) (2.3,0.338)--(-1.039,-1.9) (-2.85,-0.781)--(2.3,2.839) (2.3,0.453)--(-0.893,-1.9)
+(-2.85,-0.936)--(2.186,2.95) (2.3,0.573)--(-0.76,-1.9) (-2.85,-1.1)--(1.94,2.95) (2.3,0.699)--(-0.639,-1.9)
+(-2.85,-1.274)--(1.717,2.95) (2.3,0.833)--(-0.526,-1.9) (-2.85,-1.46)--(1.511,2.95) (2.3,0.977)--(-0.421,-1.9)
+(-2.85,-1.66)--(1.32,2.95) (2.3,1.131)--(-0.321,-1.9) (-2.85,-1.879)--(1.141,2.95) (2.3,1.299)--(-0.226,-1.9)
+(-2.685,-1.9)--(0.972,2.95) (2.3,1.484)--(-0.135,-1.9) (-2.517,-1.9)--(0.812,2.95) (2.3,1.689)--(-0.048,-1.9)
+(-2.361,-1.9)--(0.659,2.95) (2.3,1.921)--(0.037,-1.9) (-2.216,-1.9)--(0.512,2.95) (2.3,2.186)--(0.12,-1.9)
+(-2.081,-1.9)--(0.37,2.95) (2.3,2.495)--(0.201,-1.9) (-1.953,-1.9)--(0.232,2.95) (2.3,2.863)--(0.281,-1.9)
+(-1.832,-1.9)--(0.098,2.95) (2.166,2.95)--(0.36,-1.9) (-1.718,-1.9)--(-0.034,2.95) (2.002,2.95)--(0.438,-1.9)
+(-1.61,-1.9)--(-0.164,2.95) (1.845,2.95)--(0.516,-1.9) (-1.506,-1.9)--(-0.293,2.95) (1.694,2.95)--(0.595,-1.9)
+(-1.407,-1.9)--(-0.421,2.95) (1.548,2.95)--(0.674,-1.9) (-1.311,-1.9)--(-0.548,2.95) (1.406,2.95)--(0.753,-1.9)
+(-1.219,-1.9)--(-0.676,2.95) (1.268,2.95)--(0.834,-1.9) (-1.129,-1.9)--(-0.805,2.95) (1.133,2.95)--(0.916,-1.9);
+\draw[inn] (1,1.157)--(1,-1.9);
+\draw[inn] (-1.043,-1.9)--(-0.94,2.707);
+\draw[inn] (-0.94,2.707)--(-1.493,0.671);
+\draw[inn] (-1.493,0.671)--(-0.095,1.21);
+\draw[inn] (-0.095,1.21)--(-0.765,1.395);
+\draw[inn] (-0.765,1.395)--(-1.291,0.93);
+\draw[inn] (-1.291,0.93)--(-0.094,1.21);
+\draw[inn] (-0.094,1.21)--(2.107,0.839);
+\draw[inn] (2.107,0.839)--(-1.446,-1.495);
+\draw[inn] (-1.446,-1.495)--(-0.094,1.21);
+\draw[inn] (-0.094,1.21)--(2.071,0.232);
+\draw[inn] (2.071,0.232)--(0.232,1.622);
+\draw[inn] (0.232,1.622)--(-0.094,1.21);
+\draw[inn] (-0.094,1.21)--(-2.677,0.732);
+\draw[inn] (-2.677,0.732)--(1.38,-0.514);
+\draw[inn] (1.38,-0.514)--(-0.094,1.21);
+\draw[inn] (-0.094,1.21)--(-0.916,0.691);
+\draw[inn] (-0.916,0.691)--(-1.177,0.887);
+\draw[inn] (-1.177,0.887)--(-0.094,1.209);
+\draw[inn] (-0.094,1.209)--(-2.298,-0.975);
+\draw[inn] (-2.298,-0.975)--(1,1.157);
+\begin{scope}[every node/.style={font=\footnotesize,fill=white,inner sep=1.2pt}]
+\fill (1,1.157) circle (1pt) (-0.94,2.707) circle (1pt) (2.107,0.839) circle (1pt);
+\node[above right=2pt] at (1,1.157) {$A$};
+\node[left=3pt] at (-0.94,2.707) {$B$};
+\node (sw) at (-0.35,2.2) {switch};
+\draw[thin,->] (sw)--(-0.105,1.25);
+\node (tp) at (1.92,1.45) {turn point};
+\draw[thin,->] (tp)--(2.09,0.88);
+\node (gl) at (1.35,2) {gadget line};
+\draw[thin,->] (gl)--(1.45,0.965);
+\node (co) at (0.3,-0.73) {connector};
+\draw[thin,->] (co)--(0.44,-0.27);
+\end{scope}
+\end{tikzpicture}
+\caption{The central part of the drawing of Example~\ref{ex:instance} with $160$ links. The links on $\lambda_0$, $\lambda_h$ and on the $19$ gadget lines and connectors are thick. Twelve of them end in the zone of the switch, near $(-0.09,1.21)$, and are drawn as if they ended at one point. The arrows point to the switch, to one of the twelve turn points $P_{g,e}$, and to the gadget line and the connector that meet there. The $10708$ points, one in every bounded face, are omitted.}\label{fig:instance}
+\end{figure}
+
+\section{Proof of Theorem~\ref{thm:B}}\label{sec:proofB}
+
+We apply the construction to $t\ge3$ disjoint copies of an instance with $m$ triples, so $N=tm$. If the instance is solvable, then $L(S)=K$ as in the proof of Theorem~\ref{thm:A}. The main step is the following.
+
+\begin{proposition}\label{prop:gap}
+Let $t\ge3$, and let $S$ and $K$ be constructed from $t$ copies of an instance of X3C that is not solvable, with $\delta$ small enough. Then $L(S)\ge K+t/2$.
+\end{proposition}
+
+\begin{proof}
+We use the discs $D_k$ of radius $\rho=1/(100t^2)$ around $\gamma_k$ and two larger discs with the same centre: $D_k^+$ of radius $2\rho=1/(50t^2)$ and $D'_k$ of radius $\rho'=1/(49t^2)$.
+
+\emph{No line meets three of the discs $D'_k$.} Suppose that a line meets the discs with $k_1<k_2<k_3$. Then the triangle of their centres lies in a strip of width $2\rho'$, so one of its altitudes is at most $2\rho'$. Let $x_1<x_2<x_3$ be the first coordinates of the centres. They lie on the parabola $y=2-x^2$ and between $-1/8$ and $1/8$, so the area of the triangle is $\frac12(x_2-x_1)(x_3-x_2)(x_3-x_1)$, and its sides have slopes of absolute value less than $1/4$ and lengths less than $1.04(x_3-x_1)$. So every altitude is more than $(x_2-x_1)(x_3-x_2)/1.04\ge1/(16.64\,t^2)>2\rho'$, a contradiction.
+
+\emph{Good lines.} Let $P$ be a straight-line sona drawing of $S$ with $K+r$ links and $2r<t$. By Lemma~\ref{lem:placement} there are $s=2t+2\ge2r+3$ spots on every line, so Lemma~\ref{lem:forcing} applies with this $r$, and every line has a dedicated link. We call a line \emph{bad} if it has at least two dedicated links and \emph{good} otherwise. The links that are dedicated to no line are called \emph{free}. By Lemma~\ref{lem:forcing}(a) the number of free links plus the number of bad lines is at most $r$. For every line $\ell_i$ let $\hat\ell_i$ be a dedicated link, also called $\hat\lambda_j$ if $\ell_i$ is the frame line $\lambda_j$; if $\ell_i$ is good, it is the only one. By Lemma~\ref{lem:forcing}(b) the link $\hat\ell_i$ of a good line serves all but at most $2r$ of its $2t+2$ spots, so at least three.
+
+We choose $\delta=2^{-p}$ with a polynomial $p$ so large that every line that contains a dedicated link is extremely close to the line $\ell_i$ to which the link is dedicated. The lines $\ell'_i$ that contain the links $\hat\ell_i$ have the type of the lines $\ell_i$ with $S$, apart from the pairs $x^+,x^-$ at spots that $\hat\ell_i$ does not serve. Such a pair may lie on the wrong side of its own line only. As the spots of mesh lines are outside the disc $|x|\le3$ by \eqref{eq:sides}, every point of $S$ in this disc lies in the right mesh face. Moreover the inequalities used below, namely Lemma~\ref{lem:mesh}(d), Lemma~\ref{lem:close} and the estimates in the proof of Lemma~\ref{lem:placement}, leave room for a change of the lines by $2^{-p}$ and hold for the $\ell'_i$ as well. So, as in the proof of Proposition~\ref{prop:criterion}, we write $\ell_i$ for $\ell'_i$ and use the old names for the corresponding objects.
+
+\emph{Step 1: good mesh lines.} If $\lambda_i$ is a good mesh line, then $\hat\lambda_i$ contains the part of $\lambda_i$ in the disc $|x|\le3$ and has no end there. This follows from \eqref{eq:sides}, because $t+1>2r$ and so $\hat\lambda_i$ serves a spot on each side.
+
+\emph{Step 2: overshoots.} Let $\ell_i$ be a good gadget line or a good connector, and let $\zeta\in\mathcal Z$ be incident with it. We claim that $\hat\ell_i$ contains no point of $\ell_i$ at distance at least $\kappa/2$ from $\zeta$ on the side away from $R_i$. Suppose it does. It also contains a point of $R_i$, since it serves a spot of $\ell_i$. So it contains the segment $J$ of the points $y$ of $\ell_i$ with $\kappa/4\le|y-\zeta|\le\kappa/2$ on the side away from $R_i$.
+
+We look for a point of $J$ that is far from all bad mesh lines. Let $\lambda_j$ be a mesh line that comes within $\eps$ of a point $y\in J$. The line through $y$ parallel to $\lambda_j$ has distance between $1-2\eps$ and $1+2\eps$ from the origin, while the distance $d$ of $\ell_i$ satisfies $|d-1|>\kappa/2$ by (F3) and Lemma~\ref{lem:close}. The distances of two lines through $y$ from the origin differ by at most $|y|\le3$ times their acute angle. So the acute angle between $\ell_i$ and $\lambda_j$ is at least $(\kappa/2-2\eps)/3>\kappa/7$, and its sine is more than $\kappa/11$. Therefore the points of $J$ within $\eps$ of $\lambda_j$ lie in a segment of length less than $22\eps/\kappa$. The at most $r<t$ bad lines together exclude segments of total length less than $22t\eps/\kappa=0.022\,\kappa^2<\kappa/8$, while $J$ has length about $\kappa/4$. So there is a point $y\in J$ that is not on $M$, has distance more than $\eps$ from all bad mesh lines and distance more than $2\eps$ from both ends of $J$.
+
+Let $F$ be the mesh face of $y$. Its diameter is at most $\eps$. So it borders no bad mesh line, and as in the proof of (H3) its border lies on mesh links. By Step~1 its border is contained in $P$. By \eqref{eq:estimate} $F$ is not a zone and no route meets it. So $F$ is one region and contains only one point of $S$; the spots of mesh lines are far away, so this point does not belong to a spot. The part of $\ell_i$ in $F$ lies on $J$, so $\hat\ell_i$ crosses $F$ completely, and $P$ cuts $F$ into at least two parts. Each part contains a bounded face of $P$ and thus a point of $S$, a contradiction.
+
+\emph{Step 3: a clean copy.} Each free link and each bad line meets at most two of the discs $D'_k$. So at most $2r<t$ of these discs are met by a free link or a bad line. Hence there is a $k$ such that no free link and no bad line meets $D'_k$. We fix this $k$. A link dedicated to a bad line is very close to this line and does not meet $D_k^+$, since $2\rho<\rho'$. All lines that meet $D_k^+$ are good. So the links of $P$ that meet $D_k^+$ are links $\hat\ell_i$ of good lines. Those of mesh lines have no end in $D_k^+$ by Step~1.
+
+Which inner lines can contribute a link $\hat\ell_i$ that meets $D_k^+$? The lines $\lambda_0$ and $\lambda_h$ are close to $x=\pm1$ and far from the disc. By Step~2 the link $\hat\ell_i$ of any other good inner line lies within distance $\kappa/2+2\eps$ of its template link. Since $\kappa<\rho'-2\rho$, the segment between the two limit points of $\ell_i$ meets $D'_k$. For a gadget line and for a connector between two ends of the same copy $l$ this segment lies in $D_l$. This disc is disjoint from $D'_k$ for $l\ne k$, because the centres have distance at least $1/(4t)>2\rho'$. So $l=k$. For the root connector between two consecutive copies $l$ and $l+1$ the segment meets $D_l$ and $D_{l+1}$ and hence no third disc $D'_{k'}$, so $k\in\{l,l+1\}$. The cut connection leads from copy $t$ to copy $1$. The segments $P_{o^*}A$ and $BP_{n^*}$ run from the last disc to the right and from the first disc to the left, so they meet no other disc. We see that only the following inner lines contribute links or routes in $D_k^+$: the $12m$ gadget lines of copy $k$, the connectors between its ends, and the two connectors that lead out of the copy. We call them the lines of copy~$k$.
+
+\emph{Step 4: the drawing in the clean copy.} Let $\ell_i$ be a line of copy $k$ incident with $\zeta$, where $\zeta$ is a switch or turn point of copy $k$. Then $\hat\ell_i$ does not leave $G_\zeta$ on the side away from $R_i$. Otherwise it would have an end or reach the distance $\kappa/2$ from $\zeta$ on this side. The latter is excluded by Step~2. An end would be a common point with another link of $P$ that ends there. But up to the distance $\kappa/2$ the line $\ell_i$ meets no inner line outside $G_\zeta$, the links on mesh lines have no ends in $D_k^+$, and there are no other links of $P$ in $D_k^+$.
+
+Let $F$ be a mesh face that meets $D_k$ and is not a zone. Its diameter is at most $\eps$, so it lies in $D_k^+$ and its border lies on good mesh lines and is contained in $P$. The routes that meet $F$ belong to lines of copy $k$, and by the previous paragraph $P\cap F$ lies on these routes. Here the routes of the two connectors that lead out of the copy are included, both in the number of the points of $S$ in $F$ and in the count. No vertex of $P$ lies on the border of $F$, because the links on mesh lines have no end in $D_k^+$ and no three of the lines pass through one point. So Step~3 of the proof of Proposition~\ref{prop:criterion} applies without change: $P$ has no vertex in $F$, and $P\cap F$ is the union of the chords of the routes. It follows as in Step~4 of that proof that at every turn point of copy $k$ the two links end at the common point of their lines, and that the twelve links of every switch of copy $k$ are joined according to a valid pairing. By Lemma~\ref{lem:switch} every switch of copy $k$ is in the state \OFF{} or \ON.
+
+\emph{Step 5: a closed curve in the clean copy.} Copy $k$ is not solvable. So the triples whose switches are \ON{} in copy $k$ do not form an exact cover, and there is an element $x$ of copy $k$ with $j_x\ne1$. By the proof of Lemma~\ref{lem:wiring} there is a closed curve that consists of strands of the switches of copy $k$ and of connections $a_p$ with $1\le p\le n-1$ and $b_p$ in the block of $x$. All links of this curve lie on gadget lines of copy $k$ and on connectors between its ends, and by Step~4 they are links of $P$ and are joined at their vertices as in the template. So this curve is a closed polygon formed by links of $P$. Since $P$ is one closed polygon, the curve is all of $P$. But $P$ also contains links on mesh lines, a contradiction.
+
+Hence $2r\ge t$ for every straight-line sona drawing of $S$ with $K+r$ links.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+Let $0<c<1/74$. We choose an integer $a\ge1$ with $a(1-74c)>24c$ and apply the construction to $t=m^a$ copies of an instance with $m$ triples. We determine the order of $|S|$; the constants in the $O$-symbols are absolute. We have $Q=832000\,t^3m$, and hence
+\[
+\frac1\kappa=O(t^{12}m^4),\qquad \frac1\eps=\frac{1000t}{\kappa^3}=O(t^{37}m^{12}),\qquad K=q+18tm+1=O(t^{37}m^{12}).
+\]
+By Lemma~\ref{lem:placement} we have $|S|<K^2=O(t^{74}m^{24})=O(m^{74a+24})$. Since $(74a+24)c<a$, there is a number $m_0$, depending on $c$ only, such that $|S|^c\le m^a/2=t/2$ and $t\ge3$ for all $m\ge m_0$. The instances with fewer than $m_0$ triples are finitely many up to isomorphism and are treated directly. For $m\ge m_0$ the construction takes polynomial time. If the instance is solvable, then $L(S)=K$, and otherwise $L(S)\ge K+t/2\ge K+|S|^c$ by Proposition~\ref{prop:gap}. This proves the first statement.
+
+For the second one let $c<c'<1/74$, and suppose that a polynomial-time algorithm finds $v$ with $|v-L(S)|\le|S|^c$. We apply it to the sets $S$ constructed for the exponent $c'$. If $L(S)=K$, then $v\le K+|S|^c$. Otherwise $v\ge K+|S|^{c'}-|S|^c$, which is larger than $K+|S|^c$ if $|S|$ is large enough. So the algorithm decides X3C in polynomial time.
+\end{proof}
+
+\section{Membership in the existential theory of the reals}\label{sec:etr}
+
+The class $\exists\R$ consists of the problems that can be reduced in polynomial time to the \emph{existential theory of the reals}, the problem of deciding whether a given system of polynomial equations and inequalities with integer coefficients has a real solution~\cite{Erickson19}.
+
+\begin{proposition}\label{prop:etr}
+The problem of deciding $L(S)\le K$ for a finite set $S$ of points with rational coordinates and an integer $K$ belongs to $\exists\R$.
+\end{proposition}
+
+\begin{proof}
+If $K\ge|S|+3$, the answer is yes by \eqref{eq:upper}. Let $K<|S|+3$. If $L(S)\le K$, there is a straight-line sona drawing of $S$ with $k\le K$ links. Being such a drawing is an open condition on the vertices. So after a small change of the vertices the lines $\ell_1,\dots,\ell_k$ that contain the links, in their cyclic order, are in general position and contain no point of $S$.
+
+Conversely, let $k\ge3$, let $\ell_1,\dots,\ell_k$ be lines in general position that contain no point of $S$, and let $P$ be the closed polygon whose $i$-th link is the segment of $\ell_i$ between its common points with $\ell_{i-1}$ and $\ell_{i+1}$ (indices modulo $k$). No three of the lines pass through one point, so $P$ crosses itself only properly. The type of the lines with $S$ determines the cells and edges, the edges that lie on $P$, and the cell of every point of $S$ (Section~\ref{sec:forcing}). The faces of $P$ arise if we unite the cells that have a common edge not on $P$, and the unbounded face is the one that contains the unbounded cells. So the type determines whether $P$ is a straight-line sona drawing of $S$, and this can be tested in polynomial time.
+
+So $L(S)\le K$ holds if and only if there are a number $k$ with $3\le k\le K$, a list of signs that passes this test, and $k$ rows $(a_i,b_i,c_i)$ for which the determinants in the type and the differences $a_ix+b_iy-c_i$ for the points $(x,y)\in S$ have these signs. The number $k$, the signs and the steps of the test can be encoded by polynomially many variables with the values $0$ and $1$ and polynomially many equations. So the whole condition is a system of polynomial size.
+\end{proof}
+
+\section{Computations}\label{sec:comp}
+
+\paragraph{The switch.} Lemma~\ref{lem:switch} is the only step of the proofs of Theorems~\ref{thm:A} and~\ref{thm:B} that uses a computation. The input consists of the $24$ integer vectors $b_e$ and $w_e$. For each of the $10395$ pairings the program unites the cells of the arrangement along the removed parts of the lines and counts faces and far sectors. The pairing is valid if there are twelve faces and the twelve far sectors lie in different faces. The program also tests for every pairing whether the crossing graph is a tree and finds the same answer each time. As all pairings are listed and all numbers are exact, this proves the lemma. A second program, which shares no code with the first, traces the faces of the union of the six wedges along their borders, closed off by a large circle. It finds the same two pairings.
+
+\paragraph{The explicit set.} The lines of Example~\ref{ex:instance} have integer coefficients. The program that constructs $S$ checks general position and (H1)--(H4) in exact arithmetic and compares the type of the twelve gadget lines with that of Section~\ref{sec:switch}. A second program reads only the cyclic list of the $160$ lines and the $10708$ points and verifies in exact arithmetic that the polygon is a straight-line sona drawing of the points. A third program, which shares no code with the other two, reads the same list. It verifies the drawing and (H1)--(H4) again and finds for the actual gadget lines that exactly two pairings are valid. For Lemma~\ref{lem:forcing} with $r=0$ it bounds from below, in exact arithmetic, the determinants of the lines and the distances of the points of $S$ from the lines, and these bounds, with the distances of the spots given below, show that the lines $\ell'_i$ have the required type. The second and the third program reject the example when a point is moved into another face, and the third also when a line is shifted.
+
+The condition (H5) and the position of the spots are checked without floating-point numbers. Among the $18\,316\,960$ triples of spots only the $160$ triples on the common lines have homogeneous integer coordinates whose determinant is divisible by both of two primes near $2^{31}$. For every other triple the triangle has a width of more than $10^{-7}$, so no line passes within $\delta$ of its three corners. Two spots on the same line have distance more than $1/25$.
+
+\paragraph{The wiring.} Lemma~\ref{lem:wiring} is proved by hand. A program confirms the formula for all states of all instances with at most six elements and at most five triples. A second program, which shares no code with the first, confirms it for all instances with at most six elements and at most four triples.
+
+\paragraph{Formalization.} Two combinatorial parts of the proofs are formalized in Lean~4.36.0 with the library Mathlib (commit \path{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}). The first is the count in Lemma~\ref{lem:wiring}. The theorem \texttt{wiring\_count} states that the strands and connections form $1+\sum_x|j_x-1|$ closed curves, and \texttt{wiring\_single\_iff} states that they form one closed curve if and only if every element lies in exactly one triple whose switch is \ON. In place of the triples any finite family of finite sets that covers a non-empty set is allowed there. The second part is the search in Lemma~\ref{lem:switch}. The theorem \texttt{card\_pairings} states that there are $10395$ pairings of the twelve ends, and \texttt{switch\_table} states that the graph on the twelve rays, in which the two rays of a pair and any two rays that cross after the cuts are joined, is a tree if and only if the pairing is \OFF{} or \ON. The crossing graph arises from this graph if the two rays of each pair are united to one vertex, which does not change whether it is a tree. The formal proofs use only the standard axioms of Lean.
+
+The following is not formalized: that a pairing is valid if and only if its crossing graph is a tree; that the links on the frame lines replace the cut connection without changing the number of closed curves; that the template follows the strands and connections; and all other geometric parts, including Theorems~\ref{thm:A} and~\ref{thm:B}.
+
+\section{Open questions}\label{sec:open}
+
+By \eqref{eq:upper} we have $L(S)\le|S|+3$. So a fully polynomial approximation scheme for $L(S)$ would find $L(S)$ exactly in polynomial time, and by Theorem~\ref{thm:A} there is none unless P${}={}$NP. In our construction the number of frame lines is much larger than the number of switches, and the relative gap is small. So the construction says nothing about larger relative errors.
+
+\begin{question}
+Is there a constant $c>1$ such that it is NP-hard to approximate $L(S)$ within the factor $c$? Is there a polynomial-time algorithm that approximates $L(S)$ within some constant factor?
+\end{question}
+
+\begin{question}
+Is the problem of deciding $L(S)\le K$ in NP? Is it complete for the class $\exists\R$?
+\end{question}
+
+If empty faces are allowed, one asks for the fewest links of a closed polygon that crosses itself only properly and has at most one point of $S$ in every bounded face and none in the unbounded face. The forcing argument of Section~\ref{sec:forcing} still works, but Section~\ref{sec:criterion} uses in an essential way that no face is empty.
+
+\begin{question}
+Is it NP-hard to find the fewest links if empty faces are allowed?
+\end{question}
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude Opus, found the results of this paper. Claude Opus wrote the arguments, the programs and the text, and Claude Fable and Claude Mythos checked them. The author takes full responsibility for the content of the published article.
+
+\section*{Data availability statement}
+The supplementary material, available in the folder \texttt{hardness} of \url{https://github.com/pidzso/gj61}, contains the two programs that decide Lemma~\ref{lem:switch}, the lines and points of Example~\ref{ex:instance}, the program that constructs them and checks (H1)--(H4), the two programs that verify the drawing, the programs that check (H5) and the position of the spots, controls that must fail, the programs that confirm the formula of Lemma~\ref{lem:wiring} on small instances, and the Lean~4 formalization described in Section~\ref{sec:comp}. The programs that verify the drawing of Example~\ref{ex:instance} read only the list of lines and points and report whether every bounded face contains exactly one point and the unbounded face none.
+
+{\small\begin{thebibliography}{99}\setlength{\itemsep}{0pt}\setlength{\parskip}{1pt}
+
+\bibitem{AMP03} E.~M.~Arkin, J.~S.~B.~Mitchell and C.~D.~Piatko, Minimum-link watchman tours, \emph{Information Processing Letters} 86(4) (2003), 203--207, doi:10.1016/S0020-0190(02)00502-1.
+
+\bibitem{Bhore22} S.~Bhore, F.~Klute, M.~L\"offler, M.~N\"ollenburg, S.~Terziadis and A.~Villedieu, Minimum link fencing, in: \emph{33rd International Symposium on Algorithms and Computation (ISAAC 2022)}, LIPIcs 248, 34:1--34:14, doi:10.4230/LIPIcs.ISAAC.2022.34; arXiv:2209.14804.
+
+\bibitem{BGL19} \'E.~Bonnet, P.~Giannopoulos and M.~Lampis, On the parameterized complexity of red-blue points separation, \emph{Journal of Computational Geometry} 10(1) (2019), 181--206.
+
+\bibitem{Chiu20} M.-K.~Chiu, E.~D.~Demaine, J.~Diomidova, D.~Eppstein, R.~A.~Hearn, A.~Hesterberg, M.~Korman, I.~Parada and M.~Rudoy, New results in sona drawing: hardness and TSP separation, in: \emph{32nd Canadian Conference on Computational Geometry (CCCG 2020)}; arXiv:2007.15784.
+
+\bibitem{Sona06} M.~Damian, E.~D.~Demaine, M.~L.~Demaine, V.~Dujmovi\'c, D.~El-Khechen, R.~Flatland, J.~Iacono, S.~Langerman, H.~Meijer, S.~Ramaswami, D.~L.~Souvaine, P.~Taslakian and G.~T.~Toussaint, Curves in the sand: algorithmic drawing, in: \emph{18th Canadian Conference on Computational Geometry (CCCG 2006)}, Kingston, Ontario, 2006, pp.~11--14.
+
+\bibitem{Demaine06} E.~D.~Demaine, M.~L.~Demaine, P.~Taslakian and G.~T.~Toussaint, Sand drawings and Gaussian graphs, in: \emph{Proceedings of BRIDGES 2006}, London, 2006, pp.~79--88.
+
+\bibitem{DJ15} A.~Dumitrescu and M.~Jiang, On the approximability of covering points by lines and related problems, \emph{Computational Geometry} 48(9) (2015), 703--717, doi:10.1016/j.comgeo.2015.06.006; arXiv:1312.2549.
+
+\bibitem{Erickson19} J.~Erickson, Optimal curve straightening is $\exists\R$-complete, preprint, arXiv:1908.09400, 2019.
+
+\bibitem{Fekete92} S.~Fekete, On the complexity of min-link red-blue separation, manuscript, Department of Applied Mathematics, SUNY Stony Brook, 1992.
+
+\bibitem{FMP90} R.~Freimer, J.~S.~B.~Mitchell and C.~D.~Piatko, On the complexity of shattering using arrangements, in: \emph{2nd Canadian Conference on Computational Geometry (CCCG 1990)}, 1990, pp.~218--222.
+
+\bibitem{Karp72} R.~M.~Karp, Reducibility among combinatorial problems, in: \emph{Complexity of Computer Computations}, Plenum Press, 1972, pp.~85--103, doi:10.1007/978-1-4684-2001-2\_9.
+
+\bibitem{Pejo61} B.~Pej\'o, Links of straight-line sona drawings: the worst case, convex position, and stability, manuscript, 2026, folder \texttt{links} of \url{https://github.com/pidzso/gj61}.
+
+\end{thebibliography}}
+
+\end{document}

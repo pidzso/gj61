@@ -1,0 +1,950 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+
+\newcommand{\ev}{\mathrm{ev}}
+\newcommand{\conv}{\mathrm{conv}}
+\newcommand{\arc}{\mathrm{arc}}
+
+\title{Links of straight-line sona drawings: the worst case, convex position, and stability}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A straight-line sona drawing of a finite set $S$ of points in the plane is a closed polygon that crosses itself only in simple crossings, avoids $S$, and has exactly one point of $S$ in every bounded face and none in the unbounded face. Let $L(S)$ be the least number of its edges, called links. Damian et al.\ (CCCG 2006) gave nearly matching bounds for the maximum $L(n)$ of $L(S)$ over all $n$-point sets and asked whether they are tight. We determine $L(n)$ for every $n$: it is $3$ for $n=1$, $6$ for $n=3$, $n+1$ for odd $n\ge 5$ and $n+2$ for even $n$, and every $n$-point set on a line attains it. Then we study sets away from the worst case. For $n\ge 25$ points in convex position, $L(S)$ lies between $n/2$ and $n/2+6$, and it equals $(n+1)/2$ for the vertices of a regular $n$-gon with $n\ge 13$ odd. If no three points of $S$ lie on a line, then $L(S)\le 4n/5+24$. Finally we prove a stability theorem: if $L(S)>\frac{118}{119}n+18$, then some $c>6n/7$ points of $S$ lie on a line, and $L(S)$ is the even one of the numbers $c+1$ and $c+2$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} sona drawing, sand drawing, self-crossing polygon, number of links, convex position, collinear points.
+
+\noindent\textbf{MSC 2020:} 52C45 (primary); 05C10, 52A10, 68U05 (secondary).
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+
+A \emph{sona} is a drawing made in the sand by the Tshokwe people of the West Central Bantu area of Africa: one closed curve is drawn around a set of dots so that every bounded region of the curve contains exactly one dot. Damian et al.\ \cite{Damian} studied such drawings in computational geometry. One of their questions is how simple the curve can be if it is made of straight segments.
+
+Let $S$ be a finite nonempty set of points in the plane. All polygons in this paper are closed and may cross themselves, but only \emph{properly}: the vertices are distinct, no vertex lies on a further edge, two edges have at most one point in common, and no three edges pass through one point. The \emph{faces} of a polygon are the components of its complement. A \emph{straight-line sona drawing} of $S$, for short a \emph{drawing} of $S$, is a polygon that passes through no point of $S$ and has exactly one point of $S$ in every bounded face and none in the unbounded face. Its edges are called \emph{links}. The \emph{link number} $L(S)$ is the least number of links of a drawing of $S$, and $L(n)$ is the maximum of $L(S)$ over all sets $S$ of $n$ points. Figure~\ref{fig:five} shows a drawing of five points on a line with six links.
+
+Damian et al.\ \cite[Theorem~9]{Damian} give bounds for $L(n)$. They state $L(2)=4$, $4\le L(3)\le 6$, $6\le L(4)\le 8$, the exact values $n+2$ for $n\equiv 0$ and $n+1$ for $n\equiv 3\pmod 4$ with $n\ge 7$, and
+\[
+ n+1\le L(n)\le n+2\quad (n\equiv 1\bmod 4),\qquad n+2\le L(n)\le n+3\quad (n\equiv 2\bmod 4,\ n\ge 6).
+\]
+Their Open Problem~2 reads: ``Are the upper or lower bounds in Theorem~9 on the minimum-link sona drawing tight?''
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.25cm,y=0.105cm,line join=round]
+\draw[gray!60] (-13,0)--(14,0);
+\draw[thick] (0.8889,1.1111)--(3.4286,-1.4286)--(10,15)--(-11,-20)--(13,10)--(-12,-15)--cycle;
+\foreach \x in {0.5,1.5,2.5,3.5,4.5} \fill (\x,0) circle (1.3pt);
+\draw[densely dotted] (-0.9,-3) rectangle (5.9,3);
+\end{tikzpicture}\qquad
+\begin{tikzpicture}[x=0.95cm,y=0.63cm,line join=round]
+\draw[gray!60] (-0.9,0)--(5.9,0);
+\begin{scope}
+\clip (-0.9,-3) rectangle (5.9,3);
+\draw[thick] (0.8889,1.1111)--(3.4286,-1.4286)--(10,15)--(-11,-20)--(13,10)--(-12,-15)--cycle;
+\end{scope}
+\foreach \x in {0.5,1.5,2.5,3.5,4.5} \fill (\x,0) circle (2pt);
+\foreach \x in {0,...,5} \node[font=\scriptsize,gray] at (\x+0.16,-0.27) {\x};
+\draw[densely dotted] (-0.9,-3) rectangle (5.9,3);
+\end{tikzpicture}
+\caption{An optimal drawing of the five points $(\frac12,0),(\frac32,0),\dots,(\frac92,0)$. The six vertices are $(\frac89,\frac{10}9)$, $(\frac{24}7,-\frac{10}7)$, $(10,15)$, $(-11,-20)$, $(13,10)$, $(-12,-15)$. Left: the whole polygon. Right: the dotted window enlarged; the links meet the line at the abscissae $0,1,\dots,5$. The vertical scale is reduced.}
+\label{fig:five}
+\end{figure}
+
+\subsection{Results}
+
+For a positive integer $c$ let $\ev(c)$ be the even one of the numbers $c+1$ and $c+2$.
+
+\begin{mainthm}\label{thm:A}
+We have $L(1)=3$, $L(3)=6$, $L(n)=n+1$ for every odd $n\ge 5$, and $L(n)=n+2$ for every even $n\ge 2$. Every set of $n$ points on a line attains $L(n)$.
+\end{mainthm}
+
+So the lower bounds of \cite{Damian} are tight for every $n\ge 2$ except $n=3$, and $L(n)=\ev(n)$ except for $n=1$ and $n=3$. The next three theorems concern sets that need fewer links than the maximum. The points of $S$ are in \emph{convex position} if they are the vertices of a convex polygon.
+
+\begin{mainthm}\label{thm:B}
+Let $S$ be a set of $n$ points in convex position. Then $L(S)\ge n/2$. If $n\ge 25$, then $L(S)\le \frac{n+1}2+3$ for odd $n$ and $L(S)\le \frac n2+6$ for even $n$. If $S$ is the vertex set of a regular $n$-gon, then $L(S)=\frac{n+1}2$ for every odd $n\ge 13$ and $L(S)\le\frac n2+3$ for every even $n\ge 20$.
+\end{mainthm}
+
+\begin{mainthm}\label{thm:C}
+Let $S$ be a set of $n$ points, no three of them on a line. Then $L(S)\le \frac45n+24$. Also, let $S$ be a set of $n$ points with pairwise distinct abscissae, and suppose that $S$ contains $r$ disjoint groups of ten points with consecutive abscissae such that no group contains three points on a line. Then $L(S)\le n-2r+24$.
+\end{mainthm}
+
+By Theorems~\ref{thm:B} and \ref{thm:C} the largest value of $L(S)$ over all $n$-point sets without three points on a line lies between $n/2$ and $4n/5+24$. So sets with many collinear points are responsible for the size of $L(n)$. The last theorem makes this precise.
+
+\begin{mainthm}\label{thm:D}
+Let $S$ be a set of $n$ points.
+\begin{enumerate}
+\item[\textup{(i)}] Suppose that $c$ points of $S$ lie on a line, and let $d=n-c$. If $c\ge 6d+5$, or if $d\ge 1$ and $c\in\{6d+1,6d+2\}$, then $L(S)=\ev(c)$, wherever the other $d$ points lie.
+\item[\textup{(ii)}] If no line contains $c\ge 6(n-c)+5$ points of $S$, then $L(S)\le\frac{118}{119}n+18$.
+\end{enumerate}
+In particular, if $L(S)>\frac{118}{119}n+18$, then some line contains more than $\frac67n$ points of $S$, and $L(S)$ is even.
+\end{mainthm}
+
+So no odd number above $\frac{118}{119}n+18$ is the link number of an $n$-point set. With the condition in (ii) the factor $\frac{118}{119}$ cannot be replaced by a number below $\frac67$: if $c=6d+4$ points of $S$ lie on a line and $d$ do not, then $L(S)\ge\ev(c)=\frac67n+\frac{18}7$.
+
+At the other end, the least value of $L(S)$ over all $n$-point sets follows from a classical theorem on the numbers of crossings of polygons; see Corollary~\ref{cor:min}. It is asymptotic to $\sqrt{2n}$.
+
+\subsection{Relation to earlier work}\label{sec:earlier}
+
+\emph{Sona drawings.} The lower bounds $n+1$ and $n+2$ in Theorem~\ref{thm:A} are Lemma~8 of \cite{Damian}. We determine the maximum for every $n$, answering Open Problem~2 of \cite{Damian}; we know of no earlier answer. So the bounds stated in \cite[Theorem~9]{Damian} are true, but its upper bounds do not all follow from Lemmas~6 and~7 of \cite{Damian}: for $n=9,10,11,12$ these lemmas give $12,14,13,15$ links, and the theorem states $11,13,12,14$. Sona drawings and the graphs behind them are the subject of \cite{DDTT}. Chiu et al.\ \cite{Chiu} answered further questions of \cite{Damian}: they proved that it is NP-hard to find a sona drawing of least length, and to decide whether a sona drawing exists along the lines of a square grid. Recent work on such grid drawings is announced in \cite{Brunner}. In a companion paper \cite{Companion} we show that it is NP-hard to decide whether $L(S)\le K$ for a given set $S$ and a given number $K$.
+
+\emph{Separation by lines.} The lines that carry the links of a drawing separate any two points of $S$. So $L(S)$ is at least the \emph{shattering number} of $S$, the least number of lines that separate all points of $S$ from each other, as noted in \cite{Damian}. Freimer, Mitchell and Piatko \cite{FMP} observe that $n$ points in convex position need $\lceil n/2\rceil$ lines. This gives the lower bound in Theorem~\ref{thm:B}; we include the short argument. Boland and Urrutia \cite{BU} proved that $\lceil n/2\rceil$ lines suffice for every set of $n$ points without three on a line. A drawing is more demanding: its links form one polygon, and no bounded face may be empty. We have not found the upper bounds of Theorem~\ref{thm:B} or the values for regular polygons in the literature.
+
+\emph{Covering paths.} To our knowledge Theorem~\ref{thm:C} is the first bound below $n$ for sets without three points on a line. Its proof is in the spirit of the work on noncrossing covering paths. These are polygonal paths without self-crossings that pass through all $n$ given points; the number of segments that always suffices was bounded by $(1-\varepsilon)n$ in \cite{DGKT}, by $\frac{21}{22}n$ in \cite{Biniaz} and by $\lceil\frac67n\rceil$ in \cite{Akitaya}.
+
+\emph{Crossings of polygons.} A drawing of $n$ points has exactly $n-1$ crossings. The possible numbers of crossings of an $m$-gon were determined by Steinitz \cite{Steinitz}; Gr\"unbaum \cite{Grunbaum} gives a short proof and the history. See also \cite{BFH} for drawings of cycles. Corollary~\ref{cor:min} is a direct consequence of this theorem.
+
+\emph{Chord diagrams.} In our drawings of points on a line the links on each side of the line form wedges whose crossing graph is a tree. Such pairings, called tree chord diagrams, are known; they were counted by Dulucq and Penaud \cite{DP}, see also \cite{Acan}. We use them on both sides of a line at once to bound the number of links.
+
+We know of no earlier stability result of the kind of Theorem~\ref{thm:D}.
+
+\subsection{Ideas of the proofs}\label{sec:ideas}
+
+\emph{Theorem~\ref{thm:A}.} A small rotation and a contraction towards a line show that points on a line are the worst case. The polygon must cross each of the $n+1$ intervals between them, and it crosses the line an even number of times. This gives the lower bounds. For the upper bounds the links form crossing wedges above and below the line. If their slopes are very different in size, then the order of the sizes and the order of the feet decide which wedges cross. Such combinatorial descriptions, which we call \emph{layouts}, can be glued end to end. Four small layouts generate all cases.
+
+\emph{Theorem~\ref{thm:B}.} With about $n/2$ links almost every link must cut the hull polygon in two edges. We take short chords that cross one after the other like the scales of a snake, and join them outside the hull. Three more links suffice to go around a sharp corner.
+
+\emph{Theorem~\ref{thm:C}.} We sort the points from left to right and put a vertical link between any two neighbours. A line that separates several consecutive pairs saves one vertical per pair. Among any ten consecutive points we find a line that separates three pairs, or a path of two links that separates four. Either saves two links.
+
+\emph{Theorem~\ref{thm:D}.} If almost all points lie on a line, thin needles made of two links that are needed anyway reach the other points. If not, we cut the set into blocks with a long collinear run and loose groups. Blocks save links because they contain many points off the line, loose groups because a crossing line saves a link at many places.
+
+\emph{What is computed.} All proofs are by hand, except for the regular $13$-gon in Theorem~\ref{thm:B} and for Proposition~\ref{prop:even}, which rest on the exact computations described in Section~\ref{sec:comp}.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Faces and crossings}
+
+Let $P$ be a polygon, or a finite union of polygons, whose links cross only properly. We say that a union of polygons is a drawing of $S$ if it is connected and has one point of $S$ in every bounded face and none in the unbounded face.
+
+\begin{lemma}\label{lem:euler}
+If $P$ is connected and has $X$ crossings, then it has $X+1$ bounded faces. So a drawing of $n$ points has $n-1$ crossings. The two sides of a link belong to different faces.
+\end{lemma}
+\begin{proof}
+For a single polygon without crossings this is Jordan's theorem. Otherwise the crossings are the vertices of a connected plane graph with $2X$ edges, and Euler's formula gives $X+2$ faces. For the last statement count, for a point off $P$, the parity of the number of links met by a generic ray from this point. The parity is constant on faces and changes across a link.
+\end{proof}
+
+We often move the vertices of a polygon or the points of $S$ a little. Faces are open and crossings are proper, so a sufficiently small move turns a drawing into a drawing.
+
+\subsection{Points on a line}
+
+\begin{lemma}\label{lem:lower}
+If $c$ points of $S$ lie on a line, then $L(S)\ge\ev(c)$.
+\end{lemma}
+\begin{proof}
+Let $P$ be a drawing of $S$, and let $x_1,\dots,x_c$ be the points on the line in this order. We replace the line by a line $\ell$ close to it that is parallel to no link and contains no vertex and no crossing, and choose points $x_i'$ on $\ell$ in the same order such that $x_i'$ lies in the same face of $P$ as $x_i$. The points $x_1',\dots,x_c'$ cut $\ell$ into $c+1$ intervals, two of them unbounded. The ends of each interval lie in different faces, where for the unbounded intervals the outer end is replaced by a point far away. So $P$ meets each interval. A link meets $\ell$ at most once, and then crosses it. Hence at least $c+1$ links cross $\ell$. A closed curve crosses a line an even number of times.
+\end{proof}
+
+\begin{lemma}\label{lem:project}
+Let $S=\{(x_i,y_i)\}$ with $x_1<\dots<x_n$. If the set $\{(x_1,0),\dots,(x_n,0)\}$ has a drawing with $e$ links, then so does $S$. If the former drawing lies in the strip $a<x<b$, so does the latter.
+\end{lemma}
+\begin{proof}
+For small $\varepsilon>0$ the same polygon is a drawing of the points $(x_i,\varepsilon y_i)$. Apply the affine map $(x,y)\mapsto(x,y/\varepsilon)$.
+\end{proof}
+
+Every finite set has distinct abscissae after a rotation. So upper bounds for all sets of $n$ points on a line, with arbitrary distances, are upper bounds for $L(n)$.
+
+\subsection{A lemma on strips}
+
+In most of our constructions we control the polygon inside a horizontal strip, and outside the strip only the combinatorics of the arcs matters. The following lemma counts the faces. Let $\Sigma$ be the strip $|y|\le Y$ with $Y>0$, and let $P$ be a connected union of polygons that has no vertex and no crossing on the two boundary lines of $\Sigma$ and contains no part of them. Suppose that $P\cap\Sigma$ consists of $m\ge 1$ arcs without self-crossings, each with both ends on the boundary of $\Sigma$. We call these arcs \emph{strands} and their ends \emph{feet}. The components of $\Sigma\setminus P$ are the \emph{cells}. The feet on a boundary line cut it into \emph{gaps}; the two unbounded intervals are counted together as one gap, the \emph{outer gap}. The part of $P$ above $\Sigma$ consists of arcs that join the upper feet in pairs, and we speak of the \emph{components} of the union of these arcs. The same holds below.
+
+\begin{lemma}\label{lem:strip}
+Suppose that
+\begin{enumerate}
+\item[\textup{(a)}] the union of the arcs below $\Sigma$ is connected;
+\item[\textup{(b)}] the union of the arcs above $\Sigma$ has $p\ge 1$ components, and the feet of each component are consecutive among the upper feet;
+\item[\textup{(c)}] each of the $p-1$ gaps between two consecutive components lies on the boundary of the unbounded component of the part of the complement of $P$ above $\Sigma$;
+\item[\textup{(d)}] the leftmost cell, the rightmost cell and the $p-1$ cells at the gaps of \textup{(c)} are $p+1$ different cells. We call them \emph{outer cells} and the others \emph{inner cells}.
+\end{enumerate}
+Then the outer cells lie in the unbounded face of $P$, and every inner cell lies in a bounded face whose intersection with $\Sigma$ is this cell. If $X'$ is the number of crossings outside $\Sigma$, then exactly $X'-(m-p-1)$ bounded faces of $P$ do not meet $\Sigma$.
+
+In particular, suppose in addition that the arcs of $P$ outside $\Sigma$ have no self-crossings, that two of the arcs above $\Sigma$ cross at most once, and likewise below, and that the crossing graph of the arcs is a forest with $p$ components above and a tree below. Then every bounded face contains exactly one inner cell.
+\end{lemma}
+\begin{proof}
+Consider two gaps $g,g'$ of the upper line that are both different from the outer gap and from the gaps in (c). Some component has a foot between $g$ and $g'$ and a foot that is not between them; otherwise the feet between $g$ and $g'$ would be the feet of several whole components, and both gaps would be gaps of (c). This component contains a path that joins these two feet above $\Sigma$, and the path separates $g$ from $g'$ in the upper half-plane. In the same way $g$ is separated from the outer gap and from the gaps in (c). Below $\Sigma$ any two different gaps are separated.
+
+A path in the complement of $P$ that starts in an inner cell can leave $\Sigma$ only through a gap that is neither the outer gap nor one of (c). By the preceding paragraph it can return only through the same gap. So the face of an inner cell meets $\Sigma$ in this cell only, and it is bounded, since the unbounded component above or below $\Sigma$ is bordered by the outer gap. The outer cells are joined to infinity through the outer gap or a gap of (c).
+
+Let $X$ be the number of crossings in $\Sigma$. A strand that crosses the earlier ones $k$ times consists of $k+1$ pieces, and each piece cuts one region into two. So there are $m+X+1$ cells and $m+X-p$ inner cells. By Lemma~\ref{lem:euler} there are $X+X'+1$ bounded faces. The difference is $X'-(m-p-1)$. In the last statement, if $u$ arcs lie above and $v$ below, then $u+v=m$, since there are $2m$ feet, and $X'=(u-p)+(v-1)=m-p-1$.
+\end{proof}
+
+\section{Layouts}\label{sec:layouts}
+
+Layouts are used in Sections~\ref{sec:worst}, \ref{sec:near} and~\ref{sec:stability}.
+
+\subsection{Flat wedges}
+
+Two lines that cross the $x$-axis at different points, and are not parallel, form a \emph{wedge} above or below the axis: the two segments from the axis to the common point of the lines, the \emph{apex} of the wedge. We now describe systems of wedges by finite data.
+
+\begin{definition}\label{def:layout}
+A \emph{layout} consists of the following data.
+\begin{itemize}
+\item A sequence of \emph{items} $0,1,\dots,K-1$. An item is either a \emph{vertical}, which has an upper and a lower foot, or an \emph{end}, which has only an upper or only a lower foot. The ends are grouped in pairs that belong together.
+\item A perfect matching $U$ of the items with an upper foot and a perfect matching $D$ of the items with a lower foot.
+\item A list of some of the items by falling \emph{size}. The items in the list are called \emph{low}, the others \emph{upright}. Upright items are regarded as smaller than all low ones.
+\end{itemize}
+A pair of $U$ or $D$ is called a \emph{needle pair} if both of its items are upright, and a \emph{low pair} otherwise. The \emph{leader} of a low pair is its larger item. We write a pair as $\{i<j\}$. We say that a pair $\{i<j\}$ \emph{contains} an item $k$ if $i<k<j$. Two pairs of the same matching are \emph{linked} if each contains exactly one item of the other. The data must satisfy the following conditions.
+\begin{enumerate}
+\item[(L1)] If an item is the leader of its pair in $U$ and of its pair in $D$, then its two partners are on different sides of it.
+\item[(L2)] If $\{p<q\}$ and $\{i<j\}$ are low pairs of the same matching and $i<p<q<j$, then the leader of $\{p<q\}$ is larger than the leader of $\{i<j\}$.
+\item[(L3)] The pairs of $U$ and $D$, together with an arc joining the two feet of each vertical and an arc joining the feet of any two ends that belong together, form one closed curve.
+\item[(L4)] A needle pair consists of two consecutive items $i,i+1$, both vertical, and exactly one low pair of the same matching contains them.
+\end{enumerate}
+The \emph{crossing graph} of $U$ has the low pairs of $U$ as vertices, and two pairs are adjacent if they are linked. The crossing graph of $D$ is defined in the same way.
+\end{definition}
+
+To realize a layout we choose numbers $t_0<\dots<t_{K-1}$ and slopes $m_0,\dots,m_{K-1}$ and assign to item $i$ the line
+\[
+ x=t_i+m_iy .
+\]
+The signs and sizes of the slopes are as follows. The leader $i$ of a low pair $\{i,j\}$ of $U$ leans towards its partner when we go up, so $m_i>0$ if $j>i$ and $m_i<0$ if $j<i$. The leader $i$ of a low pair $\{i,j\}$ of $D$ leans towards its partner when we go down, so $m_i<0$ if $j>i$ and $m_i>0$ if $j<i$. By (L1) these rules do not contradict each other. If a low item is no leader, its sign is arbitrary. The absolute values of the slopes of the low items follow the list: each is at least $R$ times the next one in the list, and the last one is at least $R$ times the absolute value of the slope of every upright item, where $R>1$ is a large number.
+
+\begin{lemma}[Flat wedges]\label{lem:flat}
+Let $g$ be the least of the differences $t_{i+1}-t_i$ and $w=t_{K-1}-t_0$, and let $R\ge 16w/g$.
+\begin{enumerate}
+\item[\textup{(a)}] The lines of a low pair $\{i<j\}$ of $U$ with leader $l$ form a wedge above the axis. Its height is at most $2w/|m_l|$, and it lies over the interval $[t_i-2w/R,\,t_j+2w/R]$. Pairs of $D$ give wedges below the axis in the same way.
+\item[\textup{(b)}] Let $W$ be the wedge of a low pair of $U$ with leader $l$, and $W'$ the wedge of another pair of $U$, either a low pair with a smaller leader, or a needle pair whose lines meet above the axis at a height of more than $2w/|m_l|$. Then the number of crossings of $W$ and $W'$ is the number of feet of $W'$ strictly between the feet of $W$. The same holds for $D$.
+\end{enumerate}
+In particular, two low wedges on the same side cross exactly once if their pairs are linked, and they do not meet otherwise. A needle wedge as in \textup{(b)} crosses the one low wedge that contains it exactly twice, and it meets no other low wedge.
+\end{lemma}
+\begin{proof}
+Note that $R\ge16$ and $2w/R\le g/8$. (a) Let $l=i$; the other case is symmetric. The lines meet at height $y=(t_j-t_i)/(m_i-m_j)$, which is positive, since $m_i>0$ and $|m_j|\le m_i/R$, and which is at most $2w/m_i$. The apex has abscissa $t_j+m_jy$, and $|m_jy|\le 2w/R$.
+
+(b) Let $W$ belong to $\{i<j\}$. All of $W$ lies at heights at most $h=2w/|m_l|$. If $W'$ is a low wedge with leader $l'$, then its apex has height at least $g/(2|m_{l'}|)\ge gR/(2|m_l|)>h$. So in both cases the part of $W'$ at heights up to $h$ consists of two segments that start at the feet of $W'$. Their slopes are at most $|m_l|/R$ in absolute value, so each stays within horizontal distance $2w/R\le g/8$ of its foot. If a foot of $W'$ is not between $t_i$ and $t_j$, then it has distance at least $g$ from the interval $[t_i,t_j]$, and by (a) its segment does not meet $W$. If the foot lies between $t_i$ and $t_j$, then over the abscissae of its segment the wedge $W$ consists of the link on the line of $l$ alone, since the other link of $W$ stays within $g/8$ of its foot. The segment starts below this link and ends above it. So it crosses $W$ exactly once.
+
+If two low pairs are linked, each contains one foot of the other. If they are not linked, then either neither contains a foot of the other, or one is contained in the other, and then by (L2) the inner one has the larger leader, so it plays the role of $W$ in (b) and contains no foot of the outer one. The last statement follows from (L4).
+\end{proof}
+
+The bound on $R$ depends on $w/g$ only. So the lemma can be applied to the two sides of the axis with slightly different feet, and also after a map $(x,y)\mapsto(x,\lambda y)$, which multiplies all slopes by the same number.
+
+\begin{lemma}\label{lem:realize}
+Let $\Lambda$ be a layout with $K$ items, all of them vertical, and without needle pairs. Suppose that the crossing graph of $D$ is a tree and that the crossing graph of $U$ is a forest with $p$ components, each occupying consecutive items. Then every set of $n=K-p$ points on the $x$-axis has a drawing with $K$ links. The drawing can be chosen in any given neighbourhood of the segment from the first to the last point.
+\end{lemma}
+\begin{proof}
+Of the $K-1$ intervals between consecutive items we leave out the $p-1$ intervals between consecutive components of $U$. We choose $t_0<\dots<t_{K-1}$ such that each of the remaining $K-p$ intervals $(t_i,t_{i+1})$ contains one of the $n$ points, in the given order, and such that $t_0$ and $t_{K-1}$ are close to the first and the last point. This is possible, since no two of the intervals left out are neighbours. We choose the slopes as in Lemma~\ref{lem:flat}, with $R$ and all slopes of low items so large that all wedges are in the given neighbourhood. By (L3) the wedges form one polygon $P$ with $K$ links, link $i$ running on the line of item $i$ between its two apexes. Links cross each other only above or below the axis, by Lemma~\ref{lem:flat}, and properly. No three links pass through one point, since three wedges would cross pairwise, and the crossing graphs have no triangle.
+
+We apply Lemma~\ref{lem:strip} to a strip $|y|\le\eta$ so thin that it contains no apex and no crossing. The strands are the $K$ links, there is no crossing in the strip, and the cells are the $K+1$ slabs between them. Condition (c) holds, since by Lemma~\ref{lem:flat}(a) the vertical ray above the midpoint of an interval between two components of $U$ meets no wedge. The outer cells are the leftmost and the rightmost slab and the slabs at the intervals left out. So every bounded face contains exactly one of the $n$ points.
+\end{proof}
+
+\subsection{Gluing}
+
+\begin{lemma}[Gluing]\label{lem:glue}
+Let $A$ be a layout whose last item $\omega$ is a vertical and upright and has low partners. Let $B$ be a layout whose item $0$ is a vertical, has low pairs only, and satisfies
+\begin{enumerate}
+\item[\textup{(E)}] if $e$ is the partner of $0$ in $U$ or in $D$, then no low pair $\{p<q\}$ of the same matching has $0<p<q<e$.
+\end{enumerate}
+Let $a,a'$ be the partners of $\omega$ in $U$ and $D$, and $e,e'$ the partners of the item $0$ of $B$ in $U$ and $D$. Delete $\omega$ from $A$ and $0$ from $B$, put the remaining items of $B$ behind those of $A$, take the new pairs $\{a,e\}$ in $U$ and $\{a',e'\}$ in $D$ and keep all other pairs, and let all low items of $A$ be larger than all low items of $B$. The result is a layout, which we denote by $A*B$. It has $K_A+K_B-2$ items. Its crossing graphs arise from those of $A$ and $B$ by identifying the pair at $\omega$ with the pair at $0$, on each side. If the last item of $B$ is a vertical and upright and has low partners, the same is true for $A*B$. If the first item of $A$ is a vertical that has low pairs only and satisfies \textup{(E)} in $A$, the same is true in $A*B$.
+\end{lemma}
+\begin{proof}
+(L3) holds, because two closed curves are cut open, one at $\omega$ and one at $0$, and joined. We consider $U$; the argument for $D$ is the same. The leader of $\{a,\omega\}$ was $a$, since $\omega$ is upright. The leader of $\{a,e\}$ is again $a$, since $a$ is a low item of $A$. So $a$ keeps its role and the side of its partner, and $e$ leads one pair less or as many as before. This gives (L1). For (L2) and the crossing graph note the following. A pair of $A$ other than $\{a,\omega\}$ and a pair of $B$ other than $\{0,e\}$ have no nested or linked position. A pair of $A$ is linked with $\{a,e\}$, or contained in it, if and only if it had this position to $\{a,\omega\}$, and the leaders are the same. A pair of $B$ is linked with $\{a,e\}$, or contained in it, if and only if it had this position to $\{0,e\}$; by (E) no low pair of $B$ is contained in it. No pair contains $\{a,e\}$ unless it is a pair of $A$ that contained $\{a,\omega\}$, which is impossible. The same comparison gives (L4).
+
+The statement on the last item is clear, because its partners are items of $B$ or items $a,a'$ of $A$, which are low. For the last statement, let $e_0$ be the partner of item $0$ of $A$ in $U$. If $e_0\ne\omega$, nothing changes. If $e_0=\omega$, then $a=0$ and the new partner is $e$. A low pair strictly between $0$ and $e$ would be a pair of $A$ strictly between $0$ and $\omega$ or a pair of $B$ strictly between $0$ and $e$. Both are excluded.
+\end{proof}
+
+The \emph{mirror image} $\Lambda'$ of a layout $\Lambda$ is obtained by exchanging $U$ and $D$. It is a layout, and it is realized by the reflections of the lines in the axis.
+
+\subsection{Five small layouts}
+
+Table~\ref{tab:small} lists five layouts all of whose items are verticals. In the list of sizes a bar marks an item with negative slope. The bars are determined by the rule before Lemma~\ref{lem:flat} for all leaders. In each layout exactly the last item is upright, except that in $G$ the items $5$, $6$ and $7$ are upright and $\{5<6\}$ is a needle pair of $U$. Figure~\ref{fig:five} shows a drawing with the matchings of $P_5$.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{l|c|l|l|l|c}
+layout & items & $U$ & $D$ & sizes, falling & $p$\\\hline
+$P_2$ & $4$ & $01\;23$ & $02\;13$ & $\bar1\,\bar0\,2$ & $2$\\
+$P_4$ & $6$ & $01\;24\;35$ & $04\;13\;25$ & $\bar1\,\bar0\,3\,\bar4\,\bar2$ & $2$\\
+$P_5$ & $6$ & $02\;14\;35$ & $03\;15\;24$ & $\bar2\,\bar0\,3\,\bar4\,\bar1$ & $1$\\
+$P_7$ & $8$ & $02\;14\;36\;57$ & $03\;17\;25\;46$ & $\bar2\,\bar0\,3\,\bar4\,\bar1\,5\,6$ & $1$\\
+$G$ & $8$ & $02\;14\;37\;56$ & $03\;17\;25\;46$ & $\bar2\,\bar0\,3\,\bar4\,\bar1$ & $1$
+\end{tabular}
+\caption{Small layouts. The column $p$ gives the number of components of the crossing graph of $U$.}
+\label{tab:small}
+\end{table}
+
+\begin{lemma}\label{lem:small}
+The data of Table~\ref{tab:small} are layouts. In each of them the crossing graph of $D$ is a tree and that of $U$ is a forest with $p$ components, each occupying consecutive items. The layouts $P_2$, $P_5$, $P_7$, $G$ and the mirror images $P_5'$, $G'$ can be glued in any order at both ends, in the sense of Lemma~\ref{lem:glue}.
+\end{lemma}
+\begin{proof}
+This is a finite check. We carry it out for $P_5$. The leaders are $2,4,3$ in $U$ and $0,1,2$ in $D$. The only item that leads twice is $2$, with partners $0$ and $4$, so (L1) holds. The only nested pairs are $\{2<4\}$ in $\{1<5\}$, with leaders $2$ and $1$, so (L2) holds. The closed curve runs through the items $0,2,4,1,5,3,0$, so (L3) holds. The linked pairs are $02$--$14$ and $14$--$35$ in $U$, and $03$--$15$ and $03$--$24$ in $D$; both graphs are trees. The partners of $0$ are $2$ and $3$, and no pair lies strictly between $0$ and its partner, so (E) holds. The last item is upright and has the low partners $3$ and $1$. The other layouts are checked in the same way. In $G$ the needle pair $\{5<6\}$ is contained in $\{3<7\}$ and in no other pair of $U$, so (L4) holds.
+\end{proof}
+
+\section{The worst case}\label{sec:worst}
+
+\subsection{Proof of Theorem~\ref{thm:A}}
+
+\begin{proof}[Upper bounds]
+By Lemma~\ref{lem:project} it is enough to find, for every set of $n$ points on a line, a drawing with the stated number of links. For $n=1$ take a triangle. In the other cases we use Lemma~\ref{lem:realize}, with $K$ the number of links. We call the result of repeated gluing a \emph{chain}. By Lemma~\ref{lem:glue} each gluing with $P_5$ adds $4$ items, and the crossing graphs of $P_5$ are trees, so $p$ does not change.
+
+Let $n\ge5$ be odd. A chain $P_5*P_5*\dots*P_5$ or $P_7*P_5*\dots*P_5$ has $K=n+1$ items, for $n\equiv1$ or $n\equiv3\pmod4$, respectively, and $p=1$. So there is a drawing with $n+1$ links. Let $n\ge6$ be even, and let $B$ be the chain just constructed for $n-1$. Then $P_2*B$ has $n+2$ items. The pair at the last item of $P_2$ is $\{2<3\}$ in $U$, so the crossing graph of $U$ has two components, $\{0<1\}$ and the rest, and the crossing graph of $D$ is a tree. So there is a drawing with $n+2$ links. For $n=2$ and $n=4$ take $P_2$ and $P_4$. For $n=3$ take $P_2*P_2$, which has $U=01\;23\;45$ and $D=02\;14\;35$, so $K=6$ and $p=3$.
+\end{proof}
+
+\begin{proof}[Lower bounds]
+A polygon has at least three links. For $n\ne1,3$ the bound is Lemma~\ref{lem:lower}. Let $n=3$, and suppose that three points on a line have a drawing $P$ with at most five links. We use the line $\ell$ of the proof of Lemma~\ref{lem:lower}. The number of crossings of $P$ with $\ell$ is even and at least $4$, and every link crosses $\ell$ at most once. So there are four crossings, one in each interval. We call them $1,2,3,4$ from left to right. The three segments $I_1,I_2,I_3$ between them lie in three different bounded faces. By Lemma~\ref{lem:euler}, $P$ has two self-crossings.
+
+Above $\ell$ the polygon consists of two arcs that join the points $1,2,3,4$ in pairs. Suppose that the two arcs do not cross. Then the pairing is $\{1,4\},\{2,3\}$ or $\{1,2\},\{3,4\}$. Let $C$ be the arc from $2$ to $3$ in the first case and the arc from $1$ to $2$ in the second. A path above $\ell$ that follows the outline of the union of $C$ and the segment between its ends at a very small distance avoids $P$. It leads from $I_1$ to $I_3$ in the first case and from the unbounded face to $I_2$ in the second, a contradiction. So the two arcs above $\ell$ cross, and so do the two arcs below. As there are only two self-crossings, the arcs cross exactly once on each side. Two arcs in a half-plane whose ends do not alternate on the boundary cross an even number of times. So the pairing is $\{1,3\},\{2,4\}$ above and below. Then the arcs between $1$ and $3$ form a closed curve that misses $2$ and $4$, and $P$ is not a single polygon. This contradiction gives $L(S)\ge6$ for every set $S$ of three points on a line.
+\end{proof}
+
+\subsection{The structure of optimal drawings}
+
+For odd $n$ the proof of Lemma~\ref{lem:lower} leaves no freedom: an optimal drawing of points on a line has exactly the form that we used.
+
+\begin{proposition}\label{prop:structure}
+Let $n\ge3$ be odd, let $S$ be a set of $n$ points on a line $\ell$, and let $P$ be a polygon with $n+1$ links that passes through no point of $S$. Then $P$ is a drawing of $S$ if and only if the following two conditions hold.
+\begin{enumerate}
+\item[\textup{(i)}] Every link crosses $\ell$ exactly once, and each of the $n+1$ intervals into which $S$ divides $\ell$ contains exactly one of these crossings.
+\item[\textup{(ii)}] On each side of $\ell$ the links form $(n+1)/2$ wedges, any two of them cross at most once, and their crossing graph is a tree.
+\end{enumerate}
+\end{proposition}
+So such a drawing is given by two matchings of the $n+1$ crossings with $\ell$ that are tree chord diagrams and together form one cycle.
+\begin{proof}
+Suppose that (i) and (ii) hold. Lemma~\ref{lem:strip}, applied to a thin strip around $\ell$ with $m=n+1$ strands and $p=1$, shows that every bounded face contains exactly one of the $n$ bounded slabs between consecutive links. Each of these contains one point of $S$.
+
+Conversely, let $P$ be a drawing of $S$. By the proof of Lemma~\ref{lem:lower} every line $\ell'$ that is close to $\ell$, parallel to no link, and contains no vertex and no crossing is crossed by $P$ in each of its $n+1$ intervals. So every link crosses $\ell'$ exactly once, and each interval contains one crossing. If a link lay in $\ell$ or ended on $\ell$, then for some choice of $\ell'$ this link would not meet $\ell'$. So (i) holds, and the polygon consists of wedges on both sides of $\ell$.
+
+Suppose that the union of the wedges above $\ell$ is not connected. The sets of feet of its components do not interlace. So a component $C$ whose first and last foot have the least distance occupies consecutive feet. The gaps on the two sides of these feet are different, even if the two rays of $\ell$ are counted as one gap. A path along the outline of $C$, as in the proof of the lower bound for $n=3$, leads from one of these gaps to the other and avoids $P$. So the two gaps lie in one face of $P$. But each of the $n$ bounded gaps contains a point of $S$, and the rays belong to the unbounded face, a contradiction. So the $(n+1)/2$ wedges above $\ell$ form a connected set and have at least $(n-1)/2$ crossings, and the same holds below. By Lemma~\ref{lem:euler} there are $n-1$ crossings in all. So there are exactly $(n-1)/2$ on each side, and the crossing graphs are trees whose edges stand for single crossings.
+\end{proof}
+
+\subsection{The least link number}
+
+The faces of any polygon with $n-1$ crossings can be given one point each. So the least value of $L(S)$ over all $n$-point sets is the least $m$ such that some $m$-gon has exactly $n-1$ crossings. The possible numbers of crossings are known.
+
+\begin{theorem}[Steinitz \cite{Steinitz}; see {\cite[Theorem~1]{Grunbaum}}]\label{thm:steinitz}
+The possible numbers of crossings of an $m$-gon are all integers from $0$ to $\frac12m(m-4)+1$ if $m\ge4$ is even, and all integers from $0$ to $\frac12m(m-3)$ except $\frac12m(m-3)-1$ if $m\ge3$ is odd.
+\end{theorem}
+
+\begin{corollary}\label{cor:min}
+The minimum of $L(S)$ over all $n$-point sets $S$ is the least integer $m\ge3$ such that $n-1\le\frac12m(m-4)+1$ if $m$ is even, and $n-1\le\frac12m(m-3)$ and $n-1\ne\frac12m(m-3)-1$ if $m$ is odd. It is asymptotic to $\sqrt{2n}$. It is not monotone in $n$: it is $6$ for $n=5$ and $5$ for $n=6$.
+\end{corollary}
+
+For $n=5$ the minimum and the maximum agree, so $L(S)=6$ for every set of five points.
+
+\section{A few points off a line}\label{sec:near}
+
+In this section we prove Theorem~\ref{thm:D}(i). The lower bound is Lemma~\ref{lem:lower}. For the upper bound we use the layout $G$ of Table~\ref{tab:small}. Its needle wedge reaches a point off the line, and it creates exactly one more face; see Figure~\ref{fig:needle}. We first distribute the points.
+
+\begin{lemma}\label{lem:triangles}
+Let $q_1,\dots,q_h$ be points of the open upper half-plane, and let $I_1,\dots,I_h$ be disjoint compact intervals on the $x$-axis. Then there is a permutation $\sigma$ such that the triangles $\conv(\{q_{\sigma(j)}\}\cup I_j)$, $j=1,\dots,h$, are pairwise disjoint.
+\end{lemma}
+\begin{proof}
+We use induction on $h$. Let $h\ge2$, let $I_1$ be the leftmost interval, and choose a point $o$ on the axis to the right of $I_1$ and to the left of the other intervals that lies on no line through two of the points $q_i$. A line through $o$ is turned from the position of the axis. The number of points $q_i$ on the side of $I_1$ grows from $0$ to $h$ in steps of one. So in some position the line contains no $q_i$ and has exactly one of them, say $q$, on the side of $I_1$. It separates $\conv(\{q\}\cup I_1)$ from the other points and intervals. By induction these can be matched so that their triangles are disjoint, and the triangles stay on their side of the line by convexity.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.92cm,y=0.33cm,line join=round]
+\draw[gray!60] (-1.6,0)--(8.6,0);
+\draw[thick] (-0.5349,0.2244)--(4.9163,-0.2582)--(7.1875,6.7500)--(5.7041,-1.6820)--(-2.7921,6.7039)--(4.3302,-5.8873)--(9.4791,5.4667)--(2.0038,-0.8406)--cycle;
+\foreach \x in {0.5,1.5,2.5,3.5,4.5,5.5,6.5} \fill (\x,0) circle (1.7pt);
+\fill (7,6) circle (1.7pt); \node[left,font=\small] at (6.75,6.1) {$q$};
+\foreach \x in {0,...,7} \node[font=\scriptsize,gray] at (\x+0.17,-0.38) {\x};
+\end{tikzpicture}
+\caption{The layout $G$ realized for seven points on a line and one point $q$ off it, with eight links. The needle wedge on the items $5$ and $6$ has its apex just behind $q$. It crosses the wedge on the items $3$ and $7$ twice, and the part beyond this wedge is the face of $q$. The other slopes $m_0,\dots,m_4,m_7$ are $-\frac{236}{99}$, $-\frac{56}{99}$, $-\frac{723}{64}$, $\frac{32}{27}$, $-\frac{77}{76}$, $\frac{39}{86}$. With these moderate values the wedges cross as in the flat realization.}
+\label{fig:needle}
+\end{figure}
+
+\begin{theorem}\label{thm:near}
+Let $S$ consist of $c$ points on a line $\ell$ and $d$ points off $\ell$. If $c\ge6d+5$, or if $d\ge1$ and $c\in\{6d+1,6d+2\}$, then $S$ has a drawing with $\ev(c)$ links. The drawing can be chosen in any given neighbourhood of $\conv(S)$.
+\end{theorem}
+\begin{proof}
+Let $\ell$ be the $x$-axis. Let $\Lambda$ be a chain of layouts that contains one copy of $G$ for every point of $S$ above the axis, one copy of $G'$ for every point below the axis, some copies of $P_5$, at most one copy of $P_7$, and, if $c$ is even, a copy of $P_2$ in front. By Lemma~\ref{lem:glue} the number $K$ of its items satisfies
+\[
+ K-2=6d+4r+6s\ \ (c\text{ odd}),\qquad K-2=2+6d+4r+6s\ \ (c\text{ even}),
+\]
+where $r$ and $s\in\{0,1\}$ are the numbers of copies of $P_5$ and $P_7$. Every even number other than $2$ that is not negative has the form $4r+6s$. If $c$ is odd, then $c-1-6d$ is even, and by assumption it is $0$ with $d\ge1$ or at least $4$. If $c$ is even, the same holds for $c-2-6d$. So we can choose $r$ and $s$ with $K=\ev(c)$. By Lemmas~\ref{lem:glue} and \ref{lem:small} the crossing graph of $D$ is a tree, and that of $U$ is a tree for odd $c$ and has the two components $\{0<1\}$ and the rest for even $c$. We put $p=1$ and $p=2$, respectively. So $c=K-p$.
+
+As in Lemma~\ref{lem:realize} we choose $t_0<\dots<t_{K-1}$ such that every interval $(t_i,t_{i+1})$, except $(t_1,t_2)$ if $c$ is even, contains one of the $c$ points, and $t_0,t_{K-1}$ are close to the first and the last of them. The needle pair $\{i<i+1\}$ of a copy of $G$ or $G'$ has the base $[t_i,t_{i+1}]$, and different copies have disjoint bases. We apply Lemma~\ref{lem:triangles} above and below the axis and obtain a bijection between the points off the axis and the bases such that the triangles spanned by a base and its point are disjoint, on each side. For each point $q$ we choose a point $A_q$ on the extension beyond $q$ of a segment from the interior of the base of $q$ to $q$, so close to $q$ that the triangles $T_q=\conv(\{A_q\}\cup\text{base})$ are still disjoint. Then $q$ is an interior point of $T_q$. The lines of the two needle items are the lines of the sides of $T_q$ that meet in $A_q$. The last item gets the slope $0$. The low items get slopes as in Lemma~\ref{lem:flat}, so large that $2w/|m|<\varepsilon$ for the slope $m$ of every low item, where $w=t_{K-1}-t_0$ and $\varepsilon$ is smaller than the distances of the points $q$ from the axis. So all low wedges lie in $|y|<\varepsilon$. Then Lemma~\ref{lem:flat} applies to all pairs. We obtain one polygon $P$ with $K$ links. The needle wedges do not meet each other. No three links pass through a point, because no three wedges cross pairwise, and a needle wedge crosses its low wedge in two different points.
+
+We apply Lemma~\ref{lem:strip} to a thin strip around the axis, with $m=K$ strands and no crossing in the strip. Since the needle wedges cross low wedges, the unions of the wedges below and above the axis have one and $p$ components, and (b) holds. For even $c$ consider the interval $(t_1,t_2)$. No low wedge meets the vertical line through its midpoint. Just above the low wedges the needles are still near their feet, which are to the right of $t_2$. So a horizontal path at this height leads from this interval to the left and then to infinity without meeting $P$. This gives (c). There are $c$ inner cells, each with one of the $c$ points on the axis, and these are in $c$ different bounded faces. The number of crossings outside the strip is $K-p-1+d$: without the needles the crossing graphs have $K-d$ vertices and $1+p$ components, and each needle wedge adds two crossings. So by Lemma~\ref{lem:strip} exactly $d$ bounded faces do not meet the axis.
+
+Let $q$ be a point of $S$ off the axis, and let $W$ be the low wedge that contains the needle pair of $q$. Let $F_q$ be the part of the interior of $T_q$ beyond $W$. It contains $q$ and no other point of $S$, and it does not meet the axis. It is bounded by pieces of the needles and of $W$, so it contains at least one bounded face of $P$. The $d$ regions $F_q$ are disjoint, and there are only $d$ bounded faces that do not meet the axis. So $F_q$ contains exactly one face, and no part of $P$ lies inside $F_q$, since the two sides of a link belong to different faces. So the sets $F_q$ are these $d$ faces, and $P$ is a drawing of $S$. By Lemma~\ref{lem:flat}(a) and the choice of $A_q$ it lies in any given neighbourhood of $\conv(S)$ if the choices are made appropriately.
+\end{proof}
+
+With Lemma~\ref{lem:lower} this proves Theorem~\ref{thm:D}(i).
+
+\section{Points in convex position}\label{sec:convex}
+
+Let $S$ be a set of $n\ge3$ points in convex position and $H$ the convex polygon with vertex set $S$. We run through the boundary $\partial H$ counterclockwise.
+
+\subsection{The lower bound}
+
+Two neighbouring vertices of $H$ lie in different faces of a drawing. So the drawing meets each of the $n$ open edges of $H$. A link on the line of an edge contains no point of $S$. So if it meets this open edge, it is contained in it, and it meets no other edge. Any other link meets $\partial H$ in at most two points. So a drawing with $e$ links satisfies $2e\ge n$.
+
+\subsection{The snake}
+
+Let $M\ge8$, and choose $2M$ points on $\partial H$, no one a vertex of $H$. We call them \emph{feet} and number them $1,\dots,2M$ in counterclockwise order. They divide $\partial H$ into the $2M$ arcs $(1,2),(2,3),\dots,(2M-1,2M),(2M,1)$. We use the chords
+\[
+ E_0=(1,3),\qquad E_i=(2i,2i+3)\ \ (1\le i\le M-2),\qquad E_{M-1}=(2M-2,2M).
+\]
+Every foot belongs to exactly one chord. A chord is directed from its first foot, its \emph{tail}, to its second foot, its \emph{head}. Its \emph{short arc} runs counterclockwise from its tail to its head. Two chords cross if and only if their indices differ by one; otherwise their short arcs are disjoint. The rest of $H$ lies on the left of the chord. The part of the line of a chord $E$ beyond its head is denoted by $E^+$, and the part before its tail by $E^-$. Both are open rays outside $H$.
+
+A \emph{joint} from $E$ to $E'$ is a polygonal path outside $H$ from the head of $E$ to the tail of $E'$ whose first segment lies on $E^+$ and whose last segment lies on $E'^-$. Its \emph{arc} runs counterclockwise from the head of $E$ to the tail of $E'$. We use the \emph{standard joints} from $E_i$ to $E_{i+3}$ for $0\le i\le M-4$, whose arcs are $(2i+3,2i+6)$, and three \emph{junction joints} from $E_{M-3},E_{M-2},E_{M-1}$, whose heads are $2M-3,2M-1,2M$, to $E_0,E_1,E_2$, whose tails are $1,2,4$. There are two versions:
+\begin{align*}
+ \mathcal J_3:&\quad A=(2M-3\to2),\quad B=(2M-1\to4),\quad C=(2M\to1);\\
+ \mathcal J_4:&\quad A=(2M-3\to4),\quad B=(2M-1\to1),\quad C=(2M\to2).
+\end{align*}
+Chords and joints together form closed curves. In $\mathcal J_3$ the chords $E_{M-3},E_{M-2},E_{M-1}$ are followed by $E_1,E_2,E_0$, in $\mathcal J_4$ by $E_2,E_0,E_1$. Following the residue classes of the indices modulo $3$ we see that $\mathcal J_3$ gives one closed curve if and only if $M\equiv0,2\pmod3$, and $\mathcal J_4$ if and only if $M\equiv0,1\pmod3$. So for every $M$ one of the versions gives one closed curve; see Figure~\ref{fig:snake}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=2.05,line join=round]
+\draw[gray!70] (0.0000,-1.0000)
+ \foreach \k in {1,...,14} { -- ({cos(-90+24*\k)},{sin(-90+24*\k)}) } -- cycle;
+\foreach \a/\b in {{(0.2034,-0.9568)}/{(0.8471,-0.4891)},{(0.5749,-0.7913)}/{(0.9303,0.3023)},{(0.9728,-0.1022)}/{(0.3978,0.8936)},{(0.7269,0.6545)}/{(-0.3978,0.8936)},{(0,0.9781)}/{(-0.9303,0.3023)},{(-0.7269,0.6545)}/{(-0.8471,-0.4891)},{(-0.9728,-0.1022)}/{(-0.2847,-0.9395)},{(-0.5749,-0.7913)}/{(-0.1220,-0.9741)}}
+ \draw[thick] \a -- \b;
+\foreach \x/\y/\l in {0.2298/-1.0812/1,0.6496/-0.8942/2,0.9572/-0.5527/3,1.0993/-0.1155/4,1.0512/0.3416/5,0.8214/0.7396/6,0.4495/1.0098/7,0.0000/1.1053/8,-0.4495/1.0098/9,-0.8214/0.7396/10,-1.0512/0.3416/11,-1.0993/-0.1155/12,-0.9572/-0.5527/13,-0.6496/-0.8942/14,-0.3217/-1.0616/15,-0.1379/-1.1007/16}
+ \node[font=\scriptsize] at (\x,\y) {\l};
+\foreach \k in {0,...,14} \fill ({cos(-90+24*\k)},{sin(-90+24*\k)}) circle (0.022);
+\end{tikzpicture}\qquad
+\begin{tikzpicture}[scale=1.5,line join=round]
+\draw[thick] (1.2787,-0.4330)--(0.2130,1.4129)--(-1.4084,-0.0915)--(0.7675,-1.6798)--(0.9719,1.0475)--(-1.2375,0.7145)--(-0.2656,-1.7619)--(1.3931,0.3180)--(-0.6200,1.2874)--(-1.0757,-0.7091)--(0.0488,-1.0253)--cycle;
+\foreach \k in {0,...,20} \fill ({cos(-90+17.142857*\k)},{sin(-90+17.142857*\k)}) circle (0.028);
+\end{tikzpicture}
+\caption{Left: the chords $E_0,\dots,E_7$ and the $16$ feet for the regular $15$-gon, $M=8$; the feet $15$ and $16$ are on one edge. The standard joints lead from the feet $3,5,7,9,11$ to $6,8,10,12,14$, and the version $\mathcal J_3$ adds the joints $13\to2$, $15\to4$, $16\to1$. Two apexes are far away, so we show the complete drawing for a larger polygon. Right: the drawing with $11$ links of the vertices of the regular $21$-gon.}
+\label{fig:snake}
+\end{figure}
+
+We say that the arcs of two joints are linked if each contains exactly one end of the other in its interior. We need the following condition.
+\begin{enumerate}
+\item[$(*)$] The joints are paths without self-crossings that meet $H$ only in their ends, and for each joint $J$ the closed curve formed by $J$ and its arc does not enclose $H$. Two joints cross exactly once if their arcs are linked, and they do not meet otherwise.
+\end{enumerate}
+
+\begin{lemma}\label{lem:snake}
+Suppose that $M\equiv0,2\pmod3$ and version $\mathcal J_3$ is used, or $M\equiv0,1\pmod3$ and version $\mathcal J_4$ is used. If the joints satisfy $(*)$, then chords and joints form one polygon $P$ with $2M-2$ crossings and $2M-1$ bounded faces. One bounded face contains two of the $2M$ arcs of $\partial H$, namely $(2M-1,2M)$ and $(1,2)$ for $\mathcal J_3$, and $(2M-2,2M-1)$ and $(2,3)$ for $\mathcal J_4$. Each of the other bounded faces contains exactly one arc.
+\end{lemma}
+\begin{proof}
+\emph{Inside $H$.} The chords form a connected set with $M-1$ crossings. It contains all feet, so it separates any two of the $2M$ arcs inside $H$.
+
+\emph{Outside $H$.} For an arc $\alpha$ of $\partial H$ between consecutive feet, let its \emph{cover} be the set of all joints whose arc contains $\alpha$. We denote the joint from $E_i$ to $E_{i+3}$ by $W_i$. The arc $(2j,2j+1)$ is contained in the arc of $W_{j-2}$ only, among the standard joints, and $(2j+1,2j+2)$ in those of $W_{j-2}$ and $W_{j-1}$, as far as these exist. So the covers of the arcs from $(4,5)$ to $(2M-4,2M-3)$ are $\{W_0\},\{W_0,W_1\},\{W_1\},\dots,\{W_{M-4}\}$. The covers of the other arcs are, in the order $(2M-3,2M-2)$, $(2M-2,2M-1)$, $(2M-1,2M)$, $(2M,1)$, $(1,2)$, $(2,3)$, $(3,4)$,
+\begin{align*}
+ \mathcal J_3:&\quad \{W_{M-4},A\},\ \{A\},\ \{A,B\},\ \{A,B,C\},\ \{A,B\},\ \{B\},\ \{B,W_0\};\\
+ \mathcal J_4:&\quad \{W_{M-4},A\},\ \{A\},\ \{A,B\},\ \{A,B,C\},\ \{A,C\},\ \{A\},\ \{A,W_0\}.
+\end{align*}
+So exactly two arcs have the same cover, those named in the lemma, and no cover is empty. There are $2M-1$ different covers.
+
+The pairs of joints with linked arcs are $W_i,W_{i+1}$ for $0\le i\le M-5$, and in addition $W_{M-4}A$, $AB$, $BW_0$ for $\mathcal J_3$, and $W_{M-4}A$, $AW_0$, $BC$ for $\mathcal J_4$. These are $M-1$ pairs in both cases, and no three joints are pairwise linked. By $(*)$ there are $M-1$ crossings outside $H$. If a joint $J$ is in the cover of $\alpha$ but not in that of $\beta$, then the closed curve formed by $J$ and its arc separates the outer sides of $\alpha$ and $\beta$, and it separates the outer side of $\alpha$ from infinity.
+
+\emph{Together.} The polygon $P$ has $(M-1)+(M-1)$ crossings, so by Lemma~\ref{lem:euler} it has $2M-1$ bounded faces. A path that avoids $P$ and starts in an arc can neither reach an arc with a different cover, from inside or from outside $H$, nor go to infinity. So all arcs lie in bounded faces, and arcs with different covers lie in different faces. There are as many covers as bounded faces. So each bounded face contains exactly the arcs of one cover.
+\end{proof}
+
+If $n=2M-1$, we place the feet as follows. Every edge of $H$ carries one foot, except one edge that carries two. The arc between these two is the first or the second of the two arcs named in Lemma~\ref{lem:snake}. We call the edge and the arc \emph{doubled}. Then every arc except the doubled one contains exactly one vertex of $H$, and $P$ is a drawing of $S$. If all joints consist of two segments, it has $M=(n+1)/2$ links, since the segments of the joints lie on the lines of the chords.
+
+\subsection{Plain joints and regular polygons}
+
+A joint from $E$ to $E'$ is \emph{plain} if it consists of two segments, one on $E^+$ and one on $E'^-$. We say that the turn from $E$ to $E'$ is the angle by which the direction of $E$ must be turned counterclockwise to give the direction of $E'$.
+
+\begin{lemma}\label{lem:plain}
+Let $E^+$ and $E'^-$ belong to one of the joints of $\mathcal J_3$ or $\mathcal J_4$ or to a standard joint, and let the turn from $E$ to $E'$ be between $0$ and $\pi$. Then $E^+$ and $E'^-$ meet and give a plain joint. If all joints of a family are of this kind, then any two of them cross exactly once if their arcs are linked, and do not meet otherwise.
+\end{lemma}
+\begin{proof}
+Let $x,x'$ be the directions of $E$ and $E'$, $b$ the head of $E$ and $a$ the tail of $E'$. The point $a$ is not on the short arc of $E$, so it lies on the left of the line of $E$, that is $\det(x,a-b)>0$. In the same way $b$ lies on the left of the line of $E'$, that is $\det(a-b,x')>0$. As the turn from $x$ to $x'$ is less than $\pi$, the vector $a-b$ is a positive combination of $x$ and $x'$. So $E^+$ and $E'^-$ meet, on the right side of the segment from $b$ to $a$. The joint and its arc bound a region $G$ outside $H$. It lies on the left of the lines of $E$ and $E'$.
+
+\emph{Fact 1. For different chords $E$ and $F$, the rays $E^+$ and $F^+$ do not meet, and $E^-$ and $F^-$ do not meet.} This is clear if the chords cross. Otherwise each of them lies on the left of the line of the other. Let $x$ and $z$ be their directions. If $Z$ is a common point of $E^+$ and $F^+$, then from $Z$ the chord $E$ is seen in the direction $-x$ and $F$ in the direction $-z$. So $\det(x,-z)>0$ and $\det(z,-x)>0$. The sum of these numbers is $0$, a contradiction. For $E^-$ and $F^-$ replace $-x,-z$ by $x,z$.
+
+\emph{Fact 2. Let $J\ne J'$ be joints as in the first sentence of $(*)$ that meet only in proper crossings. Then the number of these crossings is odd if the arcs of $J$ and $J'$ are linked, and even otherwise.} The path $J'$ crosses the boundary of the region between $J$ and its arc only on $J$, and it starts or ends in this region if and only if its foot there lies in the interior of the arc of $J$. This holds for exactly one of the two feet if and only if the arcs are linked.
+
+Let $J$ be a joint from $E$ to $E'$ with the region $G$, and $J'\ne J$ a joint from $F$ to $F'$. By Fact~1 they meet at most in the points $Y=E^+\cap F'^-$ and $F^+\cap E'^-$, and these are not apexes of $J$ or $J'$. By Fact~2 it remains to show that they do not meet in both points. Suppose that they do. The chords $E$ and $F'$ are different and do not cross, since their extensions meet outside $H$. So $F'$ lies on the left of the line of $E$, and the apex of $J'$, which lies behind $Y$ on $F'^-$, is on the right of this line and not in $G$. The path $J'$ crosses the boundary of $G$ once before and once after its apex. So both ends of $J'$ lie in the interior of the arc of $J$. By symmetry both ends of $J$ lie in the interior of the arc of $J'$. So the two arcs cover $\partial H$, but no two arcs of joints do so.
+\end{proof}
+
+\begin{proposition}\label{prop:regular}
+For the vertex set $S$ of the regular $n$-gon with $n\ge15$ odd we have $L(S)=\frac{n+1}2$.
+\end{proposition}
+\begin{proof}
+Let $n=2M-1$. We place the feet at the midpoints of the edges and the two feet on the doubled edge very close to its midpoint. The chord between the midpoints of two edges has the direction of the edge that is halfway between them. So the turn between two chords is $2\pi/n$ times the difference of the mean positions of their feet, where positions are counted in edges, up to an arbitrarily small error.
+
+We double the arc $(2M-1,2M)$ for $\mathcal J_3$ and $(2M-2,2M-1)$ for $\mathcal J_4$. Then foot $j$ has position $j$ up to the first foot on the doubled edge, and position $j-1$ behind it. The mean positions are $2$ for $E_0$, $2i+\frac32$ for $E_i$ with $1\le i\le M-2$, except $2M-3$ for $E_{M-2}$ in $\mathcal J_4$, and $2M-\frac32$ for $E_{M-1}$. Modulo $n=2M-1$ the differences for $A,B,C$ are $7,7,\frac52$ in $\mathcal J_3$ and $9,4,4$ in $\mathcal J_4$, and those for standard joints are between $0$ and $6$. So all turns are positive. They are at most $7\cdot2\pi/n<\pi$ for $\mathcal J_3$ and $n\ge15$, and at most $9\cdot2\pi/n<\pi$ for $\mathcal J_4$ and $n\ge19$. For $n=15$ and $n=17$ we have $M=8$ and $M=9$, and $\mathcal J_3$ applies. For $n\ge19$ one of the versions applies. So Lemmas~\ref{lem:plain} and \ref{lem:snake} give a drawing with $M$ links, and the lower bound $n/2$ completes the proof.
+\end{proof}
+
+\begin{proposition}\label{prop:thirteen}
+The polygon with the seven vertices
+\begin{gather*}
+(-3.6,-14.46),\ (-0.22,2.33),\ (10.64,-17.16),\ (-16.45,22.84),\\
+(1.32,-0.9),\ (-3.17,-0.6),\ (1.16,1.08),
+\end{gather*}
+in this order,
+is a drawing of the vertices $(\cos\frac{2\pi j}{13},\sin\frac{2\pi j}{13})$, $0\le j\le12$, of the regular $13$-gon. So the link number of this set is $7$.
+\end{proposition}
+\begin{proof}[Proof \textup{(computer-assisted)}]
+We replace each point $s$ of $S$ by a rational point $s'$ with $|s-s'|<10^{-12}$. A computation in exact rational arithmetic shows that the polygon is a drawing of the points $s'$, and that each $s'$ has distance more than $0.005$ from the polygon. So the segment from $s$ to $s'$ does not meet the polygon, and $s$ lies in the same face as $s'$. The lower bound is $13/2$.
+\end{proof}
+
+\subsection{A sharp vertex}
+
+For an arbitrary convex polygon the turns of some joints may exceed $\pi$. We show that this trouble can be concentrated at one vertex, and that three more links remove it.
+
+\begin{lemma}\label{lem:sharp}
+Let $n\ge25$. Then $H$ has a vertex $v$ such that the sum of the exterior angles at any at most nine consecutive vertices of $H$ different from $v$ is less than $\pi$.
+\end{lemma}
+\begin{proof}
+All exterior angles are positive, and their sum is $2\pi$. Call a set of nine consecutive vertices \emph{bad} if the sum of its exterior angles is at least $\pi$. Two bad sets are never disjoint, since $n>18$. Fix a bad set, if there is one, and number the vertices so that it starts at place $0$. Every other bad set starts at a place between $-8$ and $8$, so all bad sets are intervals in the $25$ places $-8,\dots,16$, which are different vertices. So the bad sets are pairwise intersecting intervals and have a common vertex $v$. If there is no bad set, let $v$ be any vertex. At most nine consecutive vertices different from $v$ can be extended to exactly nine, away from $v$, and these are not bad.
+\end{proof}
+
+Let $n\ge25$ and let $v$ be as in Lemma~\ref{lem:sharp}. We number the feet such that $v$ lies in the arc $(2M,1)$. Let every arc contain at most one vertex of $H$, and let no two neighbouring arcs be empty, as for the feet chosen in Proposition~\ref{prop:convex}; then the short arc of every chord contains a vertex. For $i<j$ the part of $\partial H$ from foot $i$ to foot $j$ contains at most $j-i$ vertices, and not $v$. The direction of a chord lies between the directions of the edges that carry its feet. So the turn from $E_i$ to $E_{i+3}$ is positive and less than the sum of the exterior angles at the vertices between the tail of $E_i$ and the head of $E_{i+3}$. These are at most $9$ vertices, so the turn is less than $\pi$, and the standard joints can be plain. We replace the three junction joints by paths around $v$.
+
+\begin{lemma}\label{lem:delta}
+There is a line $\ell$ through $v$ that meets $H$ only in $v$ such that, if $\ell$ is directed with $H$ on its left, the turn from $E_i$ to $\ell$ for $i=M-3,M-2,M-1$ and the turn from $\ell$ to $E_i$ for $i=0,1,2$ are between $0$ and $\pi$.
+\end{lemma}
+\begin{proof}
+We measure directions by real numbers that grow along $\partial H$ when we pass through the arc $(2M,1)$. Let $t_-$ and $t_+$ be the directions of the edges with the feet $2M$ and $1$, that is, before and after $v$, and let $d_i$ be the direction of $E_i$. Then $d_{M-3}<d_{M-2}<d_{M-1}<t_-<t_+<d_0<d_1<d_2$; here two crossing chords $E_i,E_{i+1}$ are the diagonals of a convex quadrilateral, so the turn from $E_i$ to $E_{i+1}$ is between $0$ and $\pi$. The direction $\delta$ of $\ell$ has to satisfy $t_-<\delta<t_+$ and $d_2-\pi<\delta<d_{M-3}+\pi$. Such a $\delta$ exists if both lower bounds are less than both upper bounds. We have $t_--d_{M-3}<\pi$, since between the feet $2M-6$ and $2M$ there are at most $6$ vertices, none of them $v$. In the same way $d_2-t_+<\pi$, since between the feet $1$ and $7$ there are at most $6$ vertices. Finally $d_2-d_{M-3}<2\pi$, since between the feet $2M-6$ and $7$ there are at most $13$ vertices.
+\end{proof}
+
+Let $N$ be the closed half-plane bounded by $\ell$ that contains $H$. For small $\varepsilon>0$ and $k=1,2,3$ let $\ell_k$ be the line parallel to $\ell$ at distance $k\varepsilon$ from $N$. The \emph{tent} of level $k$ from $E$ to $E'$ runs on $E^+$ to $\ell_k$, on $\ell_k$, and on $E'^-$ to the tail of $E'$. We use tents for the junction joints, with levels $1,2,3$ for $C,A,B$ in version $\mathcal J_3$ and for $B,C,A$ in version $\mathcal J_4$. So if the arc of one junction joint is contained in the arc of another one, it has the smaller level.
+
+\begin{lemma}\label{lem:tent}
+For small $\varepsilon$ the three tents exist, and together with the plain standard joints they satisfy $(*)$.
+\end{lemma}
+\begin{proof}
+We say that a point of $\ell$ lies before or after $v$ according to the direction of $\ell$. The tail and the head of a chord are always compared in the order $1,\dots,2M$ of the feet.
+
+\emph{Fact 3. If a ray $E^+$ meets $\ell$, it does so before $v$. If a ray $E^-$ meets $\ell$, it does so after $v$.} The arc $(2M,1)$ belongs to no short arc, so $v$ lies on the left of the line of $E$. A ray $E^+$ or $E^-$ starts in the interior of $N$ and crosses $\ell$ from left to right. For $E^+$ this means that $\ell$ crosses the line of $E$ from right to left, so $v$ comes later on $\ell$. For $E^-$ it is the other way round.
+
+By Lemma~\ref{lem:delta} the rays $E_i^+$ for $i=M-3,M-2,M-1$ and $E_i^-$ for $i=0,1,2$ do meet $\ell$.
+
+The interior of $N\setminus H$ is a topological disc. If we run around its boundary from $v$, we meet the feet $1,\dots,2M$, then $v$ again, the points of $\ell$ before $v$ from $v$ outwards, infinity, and the points of $\ell$ after $v$ inwards to $v$. In $N$ each ray $E^\pm$ is a curve in this disc from its foot to a point of $\ell$ or to infinity. Two rays cross at most once, so if their ends are different, they cross if and only if the ends alternate on the boundary. With Fact~3 this gives the next two facts.
+
+\emph{Fact 4. If the head of $E$ comes later than the tail of $F$, and $F^-$ or $E^+$ meets $\ell$, then $E^+$ and $F^-$ do not meet in $N$.} The boundary order is tail of $F$, head of $E$, end of $E^+$, end of $F^-$.
+
+\emph{Fact 5. If the head of $F$ comes later than the head of $E$ and $E^+$ meets $\ell$, then $F^+$ meets $\ell$ between this point and $v$. If the tail of $F$ comes earlier than the tail of $E$ and $E^-$ meets $\ell$, then $F^-$ meets $\ell$ between $v$ and this point.} By Fact~1 the rays $E^+$ and $F^+$ do not meet, so the boundary order is head of $E$, head of $F$, end of $F^+$, end of $E^+$. The second statement is the mirror image.
+
+The finitely many points in which the rays $E^\pm$ meet $\ell$ are different, by Facts~1 and~3. So if $\varepsilon$ is small, two rays do not meet between $\ell$ and $\ell_3$, and the rays meet $\ell_1,\ell_2,\ell_3$ in the same order as $\ell$. By Fact~3 the tents exist, and with its arc each tent bounds a region that does not contain $H$.
+
+\emph{Two tents.} Let $J$ have the smaller level $k$, and let $J'$ be the other one. By Fact~1, two segments on rays $E^+$ do not meet, and two on rays $E^-$ do not meet. All heads of the chords $E_{M-3},E_{M-2},E_{M-1}$ come later than the tails of $E_0,E_1,E_2$, so by Fact~4 the segments of $J$ and $J'$ on rays do not meet each other. The segments of $J$ do not reach the line of level of $J'$. It remains to consider the segment of $J$ on $\ell_k$ and the two segments of $J'$ on rays. By Fact~5 such a segment of $J'$ meets the segment of $J$ on $\ell_k$ if and only if its foot lies in the interior of the arc of $J$. So $J$ and $J'$ cross as often as the arc of $J$ contains feet of $J'$ in its interior. This number is $1$ if the arcs are linked. If they are not linked, then one arc contains the other, and by the choice of the levels the arc of $J$ is the smaller one, so the number is $0$.
+
+\emph{A tent and a standard joint.} Let $J$ be a tent of level $k$ from $E$ to $E'$, and let $W$ be a standard joint from $F$ to $F'$. Then $E\in\{E_{M-3},E_{M-2},E_{M-1}\}$ and $E'\in\{E_0,E_1,E_2\}$. The head of $F$ is at most $2M-5$, so it comes earlier than the head of $E$. So by Fact~5, if $F^+$ meets $\ell_k$, it does so before $E^+$ does, hence outside the segment of $J$ on $\ell_k$. The tail of $F'$ is at least $6$, and in the same way $F'^-$ does not meet this segment. By Fact~1 the only possible crossings are between $F^+$ and $E'^-$ and between $F'^-$ and $E^+$. By Fact~4 the first one is impossible if the head of $F$ comes later than the tail of $E'$, that is, unless these feet are $3$ and $4$. The second one is impossible if the head of $E$ comes later than the tail of $F'$, that is, unless these feet are $2M-3$ and $2M-2$. These cases exclude each other, since for $W=W_0$, whose feet are $3$ and $6$, we have $6<2M-2$. So $J$ and $W$ cross at most once, and by Fact~2 they cross if and only if their arcs are linked.
+
+\emph{Two standard joints.} This is Lemma~\ref{lem:plain}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.9,line join=round]
+\draw[gray!70] (2.0000,0.0000)--(0.5000,0.8660)--(0.3349,0.9423)--(0.1587,0.9873)--(-0.0228,0.9997)--(-0.2035,0.9791)--(-0.3774,0.9260)--(-0.5389,0.8424)--(-0.6826,0.7308)--(-0.8036,0.5951)--(-0.8981,0.4397)--(-0.9629,0.2698)--(-0.9959,0.0909)--(-0.9959,-0.0909)--(-0.9629,-0.2698)--(-0.8981,-0.4397)--(-0.8036,-0.5951)--(-0.6826,-0.7308)--(-0.5389,-0.8424)--(-0.3774,-0.9260)--(-0.2035,-0.9791)--(-0.0228,-0.9997)--(0.1587,-0.9873)--(0.3349,-0.9423)--(0.5000,-0.8660)--cycle;
+\draw[thick] (-0.0366,1.1150)--(-1.0080,0.4935)--(-0.9019,-0.6679)--(0.1030,-1.0775)--(2.0833,0.0352)--(2.0833,0.6364)--(-0.4236,1.0393)--(-1.1177,0.1021)--(-0.6048,-0.9454)--(2.2500,-1.0104)--(2.2500,1.4470)--(-0.7660,0.8202)--(-1.0807,-0.3028)--(-0.2484,-1.0801)--(2.1667,-0.4194)--(2.1667,-0.0529)--cycle;
+\foreach \p in {(2.0000,0.0000),(0.5000,0.8660),(0.3349,0.9423),(0.1587,0.9873),(-0.0228,0.9997),(-0.2035,0.9791),(-0.3774,0.9260),(-0.5389,0.8424),(-0.6826,0.7308),(-0.8036,0.5951),(-0.8981,0.4397),(-0.9629,0.2698),(-0.9959,0.0909),(-0.9959,-0.0909),(-0.9629,-0.2698),(-0.8981,-0.4397),(-0.8036,-0.5951),(-0.6826,-0.7308),(-0.5389,-0.8424),(-0.3774,-0.9260),(-0.2035,-0.9791),(-0.0228,-0.9997),(0.1587,-0.9873),(0.3349,-0.9423),(0.5000,-0.8660)} \fill \p circle (0.021);
+\node[font=\small] at (1.86,-0.005) {$v$};
+\end{tikzpicture}
+\caption{A drawing with three tents: $25$ points, $24$ of them equally spaced on an arc of a circle of radius $1$ and the point $v=(2,0)$ where the tangents at the ends of the arc meet. Here $M=13$, the version is $\mathcal J_4$, $\varepsilon=\frac1{12}$, and there are $16$ links. The hull polygon is drawn in grey.}
+\label{fig:tent}
+\end{figure}
+
+\begin{proposition}\label{prop:convex}
+Let $S$ be a set of $n\ge25$ points in convex position. Then $L(S)\le\frac{n+1}2+3$ if $n$ is odd, and $L(S)\le\frac n2+6$ if $n$ is even. If $S$ is the vertex set of a regular $n$-gon and $n\ge20$ is even, then $L(S)\le\frac n2+3$.
+\end{proposition}
+\begin{proof}
+Let $n$ be odd and $n=2M-1$. We choose the feet as described after Lemma~\ref{lem:snake}, with $v$ in the arc $(2M,1)$. By Lemmas~\ref{lem:tent} and \ref{lem:snake} we get a drawing of $S$. Each tent needs one link more than a plain joint. So there are $M+3$ links; see Figure~\ref{fig:tent}.
+
+Let $n$ be even and $n=2M-2$. We put $2M=n+2$ feet on the $n$ edges, so that two edges carry two feet. One of them is the doubled edge as before. The other one carries the feet $2i,2i+1$ for some $i$ with $4\le i\le M-4$. In the general case the vertex $v$ lies in the arc $(2M,1)$, and we use tents and plain standard joints. For a regular polygon we use the midpoints of the edges as in Proposition~\ref{prop:regular} and plain joints; further doubled edges only reduce the differences of the positions, so all turns are at most $9\cdot2\pi/n<\pi$ for $n\ge20$. By Lemma~\ref{lem:snake} we get a polygon $P$ with $n$ crossings and $n+1$ bounded faces. One of them, the face $F$ of the arc $(2i,2i+1)$, contains no point of $S$, and each of the others contains exactly one.
+
+We change $P$ near one crossing. The chord $E_{i-1}=(2i-2,2i+1)$ has its head at $2i+1$, and $E_i=(2i,2i+3)$ has its tail at $2i$. They cross in a point $X$. The chord $E_i$ is crossed only by $E_{i-1}$ and $E_{i+1}$, first by $E_{i-1}$, and $E_{i-1}$ is crossed last by $E_i$. So the region of $H$ at the arc $(2i,2i+1)$ is the triangle with the corners $2i,2i+1,X$. Going around the closed curve $P$ we run through every chord from its tail to its head. So at $X$ the triangle lies between the incoming half of $E_i$ and the outgoing half of $E_{i-1}$. We cut both chords at $X$ and join the two incoming halves to each other and the two outgoing halves to each other, each pair by a new vertex close to $X$. The result is again one closed polygon, in which one part of $P$ is run through backwards. One crossing has disappeared, there are two more links, and the triangle is united with the opposite sector at $X$.
+
+The new polygon has $n-1$ crossings, so by Lemma~\ref{lem:euler} it has $n$ bounded faces, one less than $P$. So the sector belongs to a face of $P$ other than $F$. The chords cut $H$ into $2M$ regions, and each of them contains one of the $2M$ arcs, so every face that meets $H$ contains an arc. By Lemma~\ref{lem:snake} every arc lies in a bounded face. So the face of the sector is bounded. It contains exactly one point of $S$, and the new polygon has one point of $S$ in each bounded face. It has $M+3+2=\frac n2+6$ links in the general case and $M+2=\frac n2+3$ links for the regular polygon.
+\end{proof}
+
+Section~\ref{sec:convex} up to this point proves Theorem~\ref{thm:B}. For small even $n$ the bound for regular polygons can be improved.
+
+\begin{proposition}\label{prop:even}
+For every even $n$ with $16\le n\le60$ the vertex set of the regular $n$-gon has a drawing with $\frac n2+1$ links.
+\end{proposition}
+\begin{proof}[Proof \textup{(computer-assisted)}]
+For each $n$ an explicit polygon with rational vertices has been constructed by computer and verified as in Proposition~\ref{prop:thirteen}. Up to the rational approximation, the lines of $\frac n2$ of its links join the midpoints of the edges of the $n$-gon in pairs, all but at most five of them as in the snake, from an edge to the third edge after it, and the last link closes the polygon beyond the midpoints of two edges that have one edge between them. The distances of the points from the polygons are larger than $10^{-4}$.
+\end{proof}
+
+By the lower bound the link number of these sets is $\frac n2$ or $\frac n2+1$.
+
+\section{No three points on a line}\label{sec:general}
+
+We now prove Theorem~\ref{thm:C}. We need a way to add single points.
+
+\begin{lemma}[Addition]\label{lem:add}
+For every finite set $S$ and every point $p\notin S$ we have $L(S\cup\{p\})\le L(S)+4$.
+\end{lemma}
+\begin{proof}
+Let $P$ be a drawing of $S$ with $L(S)$ links that does not pass through $p$; if necessary, we move it a little. Let $F$ be the face of $P$ that contains $p$. We choose a direction in which the ray from $p$ contains no point of $S$, no vertex and no crossing and meets $P$, and call $z$ its first point on $P$. Let $AB$ be the link that contains $z$. Let $z_1,z_2$ be points of $AB$ close to $z$, in the order $A,z_1,z,z_2,B$. We replace $AB$ by the path $A,z_1,a,b,z_2,B$, where the links $z_1a$ and $bz_2$ run close to the segment $zp$ and cross each other just before $p$, and the short link $ab$ passes behind $p$. This adds four links and one crossing.
+
+The triangle between the new crossing, $a$ and $b$ is a new face that contains $p$ and no other point. By Lemma~\ref{lem:euler} the two sides of $AB$ belong to two different faces $F$ and $F^*$. The narrow corridor between the links $z_1a$ and $bz_2$ up to their crossing is added to $F^*$ and contains no point of $S\cup\{p\}$. The corridor and the triangle are attached to the boundary of $F$ in one short piece, so the rest of $F$ is connected, and it contains the point of $S$ in $F$ if there is one.
+\end{proof}
+
+\begin{lemma}\label{lem:reconnect}
+Let a union of $r$ polygons with $e$ links altogether be a drawing of $S$. Then $L(S)\le e+6(r-1)$.
+\end{lemma}
+\begin{proof}
+If $r>1$, then two different polygons of the union cross in some point $X$, since the union is connected. We cut the two links at $X$ and join their halves in the other way, by two new vertices close to $X$. This turns the two polygons into one, uses two more links, and removes one crossing. Two opposite sectors at $X$ are united. The union is still connected, so by Lemma~\ref{lem:euler} it has one bounded face less than before. So the two sectors belonged to different faces. We leave out one of the two points in the united faces, or, if one of them is the unbounded face, the point of the other. We repeat this until one polygon is left. It has $e+2(r-1)$ links and is a drawing of a set of $|S|-(r-1)$ points. By Lemma~\ref{lem:add} the points that were left out can be added for four links each.
+\end{proof}
+
+\subsection{Free ends}
+
+Let the points of $S$ be $p_1,\dots,p_n$ in the order of their abscissae, which we assume to be different. Let $\Sigma$ be a strip $|y|\le Y$ that contains $S$ in its interior. A \emph{diagram} for $S$ is a family of $m$ polygonal arcs in $\Sigma$ without self-crossings, called \emph{strands}, with their ends on the boundary of $\Sigma$, vertical near their ends, that cross each other properly, no three in one point, such that the leftmost and the rightmost cell of $\Sigma$ contain no point of $S$ and every other cell contains exactly one. If there are $X$ crossings, then there are $m+X+1$ cells, so
+\begin{equation}\label{eq:n}
+ n=m+X-1 .
+\end{equation}
+We use three kinds of strands. A \emph{vertical} is a vertical segment in a gap between two points. A \emph{broken vertical} is a vertical segment on which one inner point is declared a corner. A \emph{bent strand} leads vertically from the boundary of $\Sigma$ to a point, then along a polygonal path with increasing abscissae, and then vertically to the boundary. Its left end is its \emph{start}, its right end its \emph{finish}. Let $k$ be the number of all corners.
+
+We now leave the exact vertical direction. Let $\mu>0$ be very small. We let the last segment at each end of a strand have slope $\pm\mu$ in the sense $x=t\pm\mu y$, and we continue these segments beyond the strip. For small $\mu$ the diagram changes only a little. An end on the upper side is \emph{opening} if its line leans to the right when we go away from the strip, and \emph{closing} if it leans to the left; the same definition is used for the ends on the lower side. A vertical is one segment, so it has one opening and one closing end. For a broken vertical and for a bent strand there is a corner between the two ends, and each end can be chosen opening or closing. An opening end and a closing end to the right of it on the same side can be joined: their lines meet far outside the strip in an apex, and they form a wedge. All wedges on one side are similar triangles with bases on a boundary line of $\Sigma$. So two of them cross exactly once if their feet alternate, and otherwise they do not meet. No three links pass through a point outside $\Sigma$, because there are only two directions.
+
+\begin{lemma}[Free ends]\label{lem:free}
+Suppose that the strands of a diagram have the following order from left to right: two broken verticals; some verticals; the start of the first bent strand; at least one vertical; groups, each of which consists of the start of the next bent strand and the finish of the present one, in this order or in the opposite order, in the latter case possibly with verticals between them, and each of which is followed by at least one vertical; the finish of the last bent strand; at least one vertical; two broken verticals. Then $S$ or $S\setminus\{p_n\}$ has a drawing that is a union of at most three polygons. It has $m+k$ links in the first case and $m+k-1$ in the second.
+\end{lemma}
+\begin{proof}
+We go through the ends from left to right. An opening end opens a wedge on its side, and a closing end closes one of the open wedges of its side. Let $(\alpha,\beta)$ be the numbers of open wedges above and below.
+
+\emph{Signs.} The four ends of the first two broken verticals open, so $(\alpha,\beta)=(2,2)$. We let a vertical close on the side with more open wedges, and above if the numbers are equal, and it opens on the other side. The first start opens, in a group the start closes and the finish opens, and the last finish closes. So up to the last two broken verticals we have $\alpha+\beta\ge4$. We claim that until then $\alpha,\beta\ge1$, and that every closing end finds at least two open wedges on its side. For a vertical this is clear, and it leaves $\alpha,\beta\ge1$, even $\alpha,\beta\ge2$ if $\alpha+\beta\ge5$. A start or finish that closes has a vertical before it, with at most an opening finish and further verticals between them, and $\alpha+\beta\ge5$ from this vertical on. So it finds $\alpha,\beta\ge2$ and leaves $\alpha,\beta\ge1$. After the last finish $\alpha+\beta=4$, and a vertical leads from $(3,1)$ and $(1,3)$ to $(2,2)$. If the pair is $(2,2)$ before the last two broken verticals, then their four ends close, and all wedges are closed. If not, then it was $(2,2)$ before the last vertical. We leave out $p_n$ and the last vertical, and put the two broken verticals into the preceding gaps. This is a diagram for $S\setminus\{p_n\}$ with one strand less, and it ends with $(2,2)$.
+
+\emph{Which wedge is closed.} Consider the crossing graph of all wedges on one side that have been opened so far. A closing end that closes an open wedge creates crossings of this wedge with exactly those open wedges that were opened later. We use the following rule, whenever at least two wedges are open. If the component of the newest open wedge contains another open wedge, we close the newest one. No crossing is created. Otherwise we close the second newest one. Then exactly one crossing is created, with the newest wedge, which lies in a different component and stays open. So the crossing graph remains a forest, and each of its components contains an open wedge. As we have seen, a side with only one open wedge is closed only at the very end, by the last broken vertical. So at this moment there is only one component, and the final crossing graph is a tree. This holds on both sides.
+
+\emph{Faces.} The wedges on each side form a connected set, and a vertical joins the two sides, so the union $P$ of the resulting polygons is connected. Lemma~\ref{lem:strip} with $p=1$ shows that the bounded faces correspond to the cells other than the leftmost and the rightmost one, and each of these contains one point.
+
+\emph{Links.} The vertices of the polygons are the $k$ corners of the strands and the $m$ apexes. So there are $m+k$ links.
+
+\emph{Number of polygons.} We follow the partial curves from left to right. The two broken verticals in front and the first start create open paths. A vertical, a start that closes and a finish that opens pass a free end of a path on to a new place. None of them closes a curve. Only the last finish and the last two broken verticals can close curves, each of them at most one. So there are at most three polygons.
+\end{proof}
+
+\subsection{Blocks}
+
+A bent strand starts with one corner and ends with one corner. We describe how the diagram is continued to the right when the present strand runs along a line $l$ and is to run along a path $\pi$ afterwards.
+
+\begin{lemma}[Block lemma]\label{lem:block}
+Let $w\ge2$ and $s\ge1$. Let $l$ be a line that is not vertical, and denote the next points of $S$ by $p_1,\dots,p_{w+2s}$. Let $\pi$ be a polygonal path with $j$ links and increasing abscissae such that the points of each of the pairs $\{p_{w+1},p_{w+2}\},\dots,\{p_{w+2s-1},p_{w+2s}\}$ lie on different sides of $\pi$ and all bends of $\pi$ lie between the abscissae of $p_{w+1}$ and $p_{w+2s}$. Suppose that $l$ and the lines of $\pi$ contain no point of $S$. A diagram that has been constructed up to a vertical on the left of $p_1$, crossed by a bent strand that runs on $l$, can be continued to a vertical on the right of $p_{w+2s}$, crossed by a bent strand that runs on the last link of $\pi$, such that every new cell contains exactly one of the points $p_1,\dots,p_{w+2s}$. The number of new corners minus the number of new crossings is $j-s$. The order of the strands is as required in Lemma~\ref{lem:free}.
+\end{lemma}
+\begin{proof}
+Let $l'$ be the first link of $\pi$, extended to the left. In all cases we put a vertical to the right of each of the $s$ pairs, crossed by $\pi$. Between two of these verticals $\pi$ separates the two points of a pair. The pairs contribute $s$ crossings and the $j-1$ bends. We show that $p_1,\dots,p_w$ can be treated with two corners and one crossing; see Figure~\ref{fig:block}.
+
+(i) \emph{$w=2$, and $l$ separates $p_1$ from $p_2$.} We put a vertical to the right of $p_2$. Between $p_2$ and this vertical the strand leaves $l$ on a steep segment and continues on $l'$. The points $p_1$ and $p_2$ are on different sides of the strand.
+
+(ii) \emph{$w=2$, the points $p_1,p_2$ are both below $l$, and $p_2$ is above $l'$.} We put a vertical to the right of $p_2$, and the steep segment between $p_1$ and $p_2$. The strand passes above $p_1$ and below $p_2$.
+
+(iii) \emph{$w=2$, the points $p_1,p_2$ are both below $l$, and $p_2$ is below $l'$.} We put no vertical between $p_2$ and $p_3$. The present strand leaves $l$ immediately to the right of $p_2$ and goes vertically down. A new strand comes vertically from below immediately to the left of $p_2$ and continues on $l'$. We may assume that $l$ and $l'$ do not meet at the abscissa of $p_2$, and we choose the two vertical segments so close to $p_2$ that $l$ and $l'$ do not cross between them. If $l'$ is above $l$ at $p_2$, then the vertical segment of the new strand crosses $l$, and the vertical segment of the present strand does not meet $l'$. If $l'$ is below $l$, then the vertical segment of the present strand crosses $l'$, and that of the new strand does not meet $l$. So there is exactly one crossing in both cases. The first vertical to the right is the one behind $p_4$. The slab before it is cut by two strands with one crossing into four cells, if we do not count its crossing with the vertical. One of them lies between the two vertical segments and below $l$ and $l'$ and contains $p_2$. One lies above both strands and contains the upper one of $p_3,p_4$. Of the other two, one contains $p_1$, which lies below $l$ and to the left of the new strand, and one contains the lower one of $p_3,p_4$, which lies below $l'$ and to the right of the present strand. The part between $l$ and $l'$ belongs to the last cell if $l'$ is above $l$ at $p_2$, and to the cell of $p_1$ otherwise.
+
+If $p_1$ and $p_2$ are both above $l$, we reflect (ii) and (iii) in a horizontal line.
+
+(iv) \emph{$w\ge3$.} The present strand leaves $l$ immediately to the right of $p_1$, downwards if $p_1$ is below $l$ and upwards otherwise. There are verticals in the $w-3$ gaps between $p_2,\dots,p_{w-1}$. A new strand starts immediately to the left of $p_w$, from below if $p_w$ is below $l'$ and from above otherwise, and continues on $l'$. A vertical follows to the right of $p_w$. The points $p_1$ and $p_w$ are cut off in their slabs, and each of the other points is alone in a cell. The only crossing is that of the new strand with the vertical to the right of $p_w$.
+
+In (i) and (ii) the crossing is that of the strand with the vertical to the right of $p_2$. In all cases there are $2+(j-1)$ new corners and $1+s$ new crossings. A new group of a start and a finish is followed by a vertical, and by assumption a vertical stands before it.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.93cm,y=0.72cm,line join=round,font=\scriptsize]
+\begin{scope}
+\draw[gray!60] (-0.3,0)--(5,0) (-0.3,3)--(5,3);
+\draw (0,0)--(0,3) (3,0)--(3,3) (4.7,0)--(4.7,3);
+\draw[thick] (-0.3,0.94)--(2.4,1.48)--(2.6,2.08)--(5,1.6);
+\fill (1,0.5) circle (1.5pt) node[right] {$p_1$} (2,2.2) circle (1.5pt) node[left] {$p_2$} (3.6,2.6) circle (1.5pt) node[right] {$p_3$} (4.2,0.9) circle (1.5pt) node[left] {$p_4$};
+\node at (0.55,1.33) {$l$}; \node at (2.75,2.35) {$l'$}; \node at (2.35,-0.35) {(i)};
+\end{scope}
+\begin{scope}[xshift=5.4cm]
+\draw[gray!60] (-0.3,0)--(5,0) (-0.3,3)--(5,3);
+\draw (0,0)--(0,3) (3,0)--(3,3) (4.7,0)--(4.7,3);
+\draw[thick] (-0.3,2.2)--(1.4,2.2)--(1.6,0.92)--(5,0.75);
+\fill (1,1.2) circle (1.5pt) node[left] {$p_1$} (2,1.6) circle (1.5pt) node[right] {$p_2$} (3.6,1.7) circle (1.5pt) node[right] {$p_3$} (4.2,0.3) circle (1.5pt) node[left] {$p_4$};
+\node at (0.55,2.45) {$l$}; \node at (2.6,0.6) {$l'$}; \node at (2.35,-0.35) {(ii)};
+\end{scope}
+\begin{scope}[xshift=10.8cm]
+\draw[gray!60] (-0.3,0)--(5,0) (-0.3,3)--(5,3);
+\draw (0,0)--(0,3) (4.7,0)--(4.7,3);
+\draw[thick] (-0.3,1.5)--(2.35,1.5)--(2.35,0);
+\draw[thick,densely dashed] (1.65,0)--(1.65,2.2825)--(5,2.45);
+\fill (1,0.7) circle (1.5pt) node[left] {$p_1$} (2,0.9) circle (1.5pt) node[below] {$p_2$} (3.2,2.75) circle (1.5pt) node[right] {$p_3$} (4.0,1.2) circle (1.5pt) node[left] {$p_4$};
+\node at (0.55,1.75) {$l$}; \node at (2.7,2.12) {$l'$}; \node at (2.35,-0.35) {(iii), $l'$ above $l$};
+\end{scope}
+\begin{scope}[yshift=-3.1cm,xshift=1.9cm]
+\draw[gray!60] (-0.3,0)--(5,0) (-0.3,3)--(5,3);
+\draw (0,0)--(0,3) (4.7,0)--(4.7,3);
+\draw[thick] (-0.3,2.2)--(2.35,2.2)--(2.35,0);
+\draw[thick,densely dashed] (1.65,0)--(1.65,1.5)--(5,1.5);
+\fill (1,0.7) circle (1.5pt) node[left] {$p_1$} (2,0.9) circle (1.5pt) node[below] {$p_2$} (3.2,2.4) circle (1.5pt) node[right] {$p_3$} (4.0,0.8) circle (1.5pt) node[left] {$p_4$};
+\node at (0.55,2.45) {$l$}; \node at (2.7,1.25) {$l'$}; \node at (2.35,-0.35) {(iii), $l'$ below $l$};
+\end{scope}
+\begin{scope}[yshift=-3.1cm,xshift=8.1cm]
+\draw[gray!60] (-0.3,0)--(6.3,0) (-0.3,3)--(6.3,3);
+\draw (0,0)--(0,3) (2.35,0)--(2.35,3) (4.2,0)--(4.2,3) (6,0)--(6,3);
+\draw[thick] (-0.3,1.4)--(1.3,1.4)--(1.3,0);
+\draw[thick,densely dashed] (3.4,0)--(3.4,1.6)--(6.3,1.6);
+\fill (1,0.8) circle (1.5pt) node[left] {$p_1$} (1.9,2.0) circle (1.5pt) node[left] {$p_2$} (2.8,0.9) circle (1.5pt) node[above] {$p_3$} (3.7,0.8) circle (1.5pt) node[right] {$p_4$} (4.8,2.4) circle (1.5pt) node[right] {$p_5$} (5.6,0.8) circle (1.5pt) node[left] {$p_6$};
+\node at (0.55,1.65) {$l$}; \node at (3.8,1.85) {$l'$}; \node at (3,-0.35) {(iv), $w=4$};
+\end{scope}
+\end{tikzpicture}
+\caption{The cases of the block lemma, each with one pair ($s=1$). Thin: verticals. Thick: the present strand. Dashed: the new strand. Every cell between the first and the last vertical contains one point.}
+\label{fig:block}
+\end{figure}
+
+For a complete diagram we put in front two broken verticals, to the left of $p_1$ and between $p_1$ and $p_2$, and the first block starts at $p_3$. In the first block there is no present strand: with $w\ge2$ as in the block lemma, we put a vertical to the left of each of the $w$ points except the last one, let the first strand start immediately to the left of the last one, from the side of $l'$ on which it lies, and put a vertical to the right of it. This needs one corner and one crossing. After the last block at least five points are left. The last strand finishes immediately to the right of the first of them, on the side of its line on which this point lies, then there are verticals in the following gaps, and the last two of them, the last one to the right of $p_n$, are broken. So at least two of these verticals are not broken, and the order is as in Lemma~\ref{lem:free}. If the blocks have the parameters $s_i$ and $j_i$, then there are $4$ corners of broken verticals, one corner at the last finish, one at the first start, and in all
+\[
+ k-X=4+\sum_i(j_i-s_i).
+\]
+With \eqref{eq:n} the number of links in Lemma~\ref{lem:free} is
+\begin{equation}\label{eq:count}
+ m+k=n+1+k-X=n+5-\sum_i(s_i-j_i).
+\end{equation}
+
+\subsection{Eight points}
+
+We look for paths $\pi$ that split many pairs with few links. The following lemma provides a saving $s-j=2$.
+
+\begin{lemma}[Eight points]\label{lem:eight}
+Let $q_1,\dots,q_8$ be points with increasing abscissae, no three of them on a line. Then at least one of the following holds.
+\begin{enumerate}
+\item[\textup{(a)}] For some $i\in\{1,2,3\}$ there is a line that contains none of the eight points and separates $q_i$ from $q_{i+1}$, $q_{i+2}$ from $q_{i+3}$, and $q_{i+4}$ from $q_{i+5}$.
+\item[\textup{(b)}] There is a polygonal path with two links and increasing abscissae that contains none of the eight points, bends between the abscissae of $q_4$ and $q_5$, and separates $q_1$ from $q_2$, $q_3$ from $q_4$, $q_5$ from $q_6$, and $q_7$ from $q_8$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+A line that is not vertical and meets the three closed segments $q_iq_{i+1}$, $q_{i+2}q_{i+3}$, $q_{i+4}q_{i+5}$ contains at most two of the points. We can move it by an arbitrarily small amount and choose on which side of it each of these two points comes to lie. So there is a line as in (a) if and only if some line meets the three segments. The lines through a point of the first and a point of the third segment form a connected family. If none of them meets the middle segment, then the middle segment lies above all of them or below all of them. We call the middle segment \emph{high} or \emph{low}, respectively, with respect to the other two.
+
+Suppose that (a) fails. Then each of the following is high or low: $q_3q_4$ with respect to $q_1q_2,q_5q_6$; $q_5q_6$ with respect to $q_3q_4,q_7q_8$; $q_4q_5$ with respect to $q_2q_3,q_6q_7$.
+
+Suppose that $q_3q_4$ is high and $q_5q_6$ is low. Then $q_4$ is above the line $q_2q_6$, and $q_5$ is below the line $q_3q_7$. If $q_4q_5$ is high, then $q_5$ is above the line $q_3q_7$; if it is low, then $q_4$ is below the line $q_2q_6$. Both are contradictions. If $q_3q_4$ is low and $q_5q_6$ is high, we reflect in a horizontal line. So both are high or both are low, and by reflection we may assume that both are high; see Figure~\ref{fig:eight}.
+
+Let $l$ be a line close to the line $q_1q_4$ and $l'$ a line close to the line $q_5q_7$, with the sides of $q_1,q_4,q_5,q_7$ chosen such that $l$ separates $q_1$ from $q_2$ and $q_3$ from $q_4$, and $l'$ separates $q_5$ from $q_6$ and $q_7$ from $q_8$. Since $q_3q_4$ is high, $q_4$ is above the line $q_1q_5$, so $q_5$ is below the line $q_1q_4$. Since $q_5q_6$ is high, $q_5$ is above the line $q_4q_7$, so $q_4$ is below the line $q_5q_7$. So at the abscissa of $q_4$ the line $q_1q_4$ is below the line $q_5q_7$, and at the abscissa of $q_5$ it is above it. The same holds for $l$ and $l'$ if they are close enough. So $l$ and $l'$ meet between these abscissae, and we bend there.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.235cm,line join=round,font=\small]
+\draw[gray!75,line width=1.1pt] (0,3)--(2,4) (4,12)--(6,12) (8,11)--(10,9) (12,1)--(14,3);
+\draw[thick] (-0.6,1.62)--(6.9677,13.9806)--(14.2,-4.1);
+\foreach \x/\y/\n/\p in {0/3/1/above left,2/4/2/right,4/12/3/above,6/12/4/below right,8/11/5/left,10/9/6/right,12/1/7/left,14/3/8/right}
+ {\fill (\x,\y) circle (1.8pt); \node[\p] at (\x,\y) {$q_{\n}$};}
+\node at (2.55,7.9) {$l$}; \node at (12.1,-1.6) {$l'$};
+\end{tikzpicture}
+\caption{The last case of Lemma~\ref{lem:eight} for the points $(0,3)$, $(2,4)$, $(4,12)$, $(6,12)$, $(8,11)$, $(10,9)$, $(12,1)$, $(14,3)$. No line separates three consecutive pairs as in (a). The lines $q_1q_4$ and $q_5q_7$ meet in $(7,13.5)$; the path shown runs close to them and separates four pairs. The vertical scale is reduced.}
+\label{fig:eight}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+If no three points of $S$ lie on a line, we rotate $S$ so that the abscissae are distinct. Consider ten consecutive points of $S$ of which no three are on a line, call them $p_1,\dots,p_{10}$ for the moment, and apply Lemma~\ref{lem:eight} to $q_i=p_{i+2}$. In case (a) we get a path $\pi$ with one link that splits three pairs beginning with $p_{i+2}$, that is, a block with $w=i+1\in\{2,3,4\}$, $s=3$ and $j=1$. In case (b) we get a block with $w=2$, $s=4$ and $j=2$. The lines can be moved a little so that they avoid all points of $S$. In all cases the block uses at most ten points, and $s-j=2$.
+
+\emph{First statement.} For $n\le16$ we have $L(S)\le n+3\le\frac45n+24$ by Theorem~\ref{thm:A}. Let $n\ge17$. We start with the block at $p_3$ and add blocks as long as at least $15$ points are left. If there are $N$ blocks, then at the end at least $5$ and at most $14$ points are left, so $N\ge(n-16)/10$. By Lemma~\ref{lem:free} and \eqref{eq:count} there is a union of at most three polygons with $n+5-2N$ links that is a drawing of $S$, or one with $n-1+5-2N$ links that is a drawing of $S\setminus\{p_n\}$; note that the formula \eqref{eq:count} holds for the set $S\setminus\{p_n\}$ with $n-1$ in place of $n$. By Lemma~\ref{lem:reconnect} we get one polygon for at most $12$ more links, and by Lemma~\ref{lem:add} we can add $p_n$ in the second case for four links. So
+\[
+ L(S)\le n+5-2N+12+3\le n+20-\frac{n-16}5<\frac45n+24 .
+\]
+
+\emph{Second statement.} If $r\le2$, the claim follows from $L(S)\le n+3$. Let $r\ge3$. We leave the first and the last of the $r$ groups aside and use one block in each of the others. In the block of such a group we let the number $w$ also count all points between the end of the preceding block, or $p_2$, and this group. This is allowed, since the block lemma holds for every $w\ge2$ and makes no assumption on $p_1,\dots,p_w$. At least five points are left behind the last block. We get $r-2$ blocks with $s-j=2$, and as before $L(S)\le n+5-2(r-2)+15=n-2r+24$.
+\end{proof}
+
+\section{Stability}\label{sec:stability}
+
+\subsection{Joining two drawings}
+
+\begin{lemma}\label{lem:join}
+Suppose that $S_1$ and $S_2$ have drawings $P_1$ and $P_2$ with $e_1$ and $e_2$ links on different sides of a line. Then $S_1\cup S_2$ has a drawing with $e_1+e_2+4$ links in every given neighbourhood of $\conv(P_1\cup P_2)$.
+\end{lemma}
+\begin{proof}
+Let $h$ be the given line. We choose a line $g$ that meets both polygons and contains no vertex and no crossing. On $g$ let $a$ be the point of $P_1$ and $b$ the point of $P_2$ that is closest to $h$. Then $a$ and $b$ are interior points of links, not crossings, and the open segment $ab$ meets neither polygon. It meets $h$, so it lies in the unbounded faces of both and contains no point of $S_1\cup S_2$.
+
+We cut a short piece $a'a''$ around $a$ out of its link and a short piece $b'b''$ around $b$ out of its link, and connect $\{a',a''\}$ with $\{b',b''\}$ by the two segments that cross each other. The result is one closed polygon with $1+1+2$ more links than $P_1$ and $P_2$ together and with one new crossing. If $P_i$ has $X_i$ crossings, the new polygon has $X_1+X_2+1$ crossings and $X_1+X_2+2=|S_1|+|S_2|$ bounded faces. At $a$ the bounded face of $P_1$ behind the link is prolonged up to the new crossing and not further, and the same holds at $b$. So every bounded face arises from a bounded face of $P_1$ or $P_2$ and contains one point.
+\end{proof}
+
+By Theorem~\ref{thm:A}, Lemma~\ref{lem:realize} and Lemma~\ref{lem:project}, every set of $h$ points with distinct abscissae that lies in the open strip $a<x<b$ has a drawing with at most $h+3$ links in this strip. The same holds for the drawings of Theorem~\ref{thm:near}, since they can be chosen close to the convex hull.
+
+\subsection{Windows}
+
+Let $p_1,\dots,p_n$ be the points of $S$ in the order of their abscissae, which we assume to be distinct. A \emph{window} at $i$, where $2\le i\le n-4$, is a group $p_i,p_{i+1},p_{i+2},p_{i+3}$ of four consecutive points that do not all lie on one line.
+
+\begin{proposition}\label{prop:windows}
+Suppose that $S$ has $r\ge2$ windows at the places $i_1<\dots<i_r$, and $i_{k+1}-i_k\ge9$ for all $k$. Then $L(S)\le n+2-r$. A drawing with at most $n+2-r$ links can be chosen in every open strip $a<x<b$ that contains $S$.
+\end{proposition}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.35cm,y=0.88cm,line join=round,font=\small]
+\draw[gray!60] (-0.9,0)--(7.9,0) (-0.9,3.1)--(7.9,3.1);
+\foreach \x in {-0.5,1.5,3.5,5.5,7.5} \draw (\x,-0.25)--(\x,3.35);
+\draw[thick] (0.7,-0.25)--(0.7,1.5)--(6.3,1.62)--(6.3,3.35);
+\fill (0,1.3) circle (1.7pt) node[left=1pt] {$p_{i-2}$};
+\fill (1,0.6) circle (1.7pt) node[below] {$p_{i-1}$};
+\fill (2,2.4) circle (1.7pt) node[right] {$p_i$};
+\fill (3,0.7) circle (1.7pt) node[left] {$p_{i+1}$};
+\fill (4,0.9) circle (1.7pt) node[right] {$p_{i+2}$};
+\fill (5,2.5) circle (1.7pt) node[left] {$p_{i+3}$};
+\fill (6,2.6) circle (1.7pt) node[below=1pt] {$p_{i+4}$};
+\fill (7,1.0) circle (1.7pt) node[below] {$p_{i+5}$};
+\node at (2.75,1.75) {$l$}; \node at (0.55,0.3) {$s$}; \node at (6.45,2.95) {$f$};
+\end{tikzpicture}
+\caption{The strand at a window at $i$, of type $Z$. The three verticals inside the window and the verticals before and behind it are thin lines. Each cell of the strip contains one point.}
+\label{fig:window}
+\end{figure}
+
+\begin{proof}
+\emph{The strand at a window.} Consider the window at $i$. We join an inner point of the segment $p_ip_{i+1}$ to an inner point of the segment $p_{i+2}p_{i+3}$. Since the two segments do not lie on one line, we can choose these points such that the line $l$ through them contains no point of $S$. Then $l$ separates $p_i$ from $p_{i+1}$ and $p_{i+2}$ from $p_{i+3}$. The strand of the window comes on a nearly vertical line $s$, immediately to the left of $p_{i-1}$, from the side of $l$ on which $p_{i-1}$ lies, and follows $s$ up to $l$. Then it runs on $l$. Immediately to the right of $p_{i+4}$ it leaves $l$ on a nearly vertical line $f$ to the side of $l$ on which $p_{i+4}$ lies; see Figure~\ref{fig:window}. The window is of \emph{type $C$} if $p_{i-1}$ and $p_{i+4}$ are on the same side of $l$, and of \emph{type $Z$} otherwise.
+
+\emph{Verticals.} We put a vertical into each of the $n+1$ gaps, including those to the left of $p_1$ and to the right of $p_n$, except the four gaps $(p_{i-2},p_{i-1})$, $(p_i,p_{i+1})$, $(p_{i+2},p_{i+3})$, $(p_{i+4},p_{i+5})$ of every window. For $i=2$ the first of these is the gap to the left of $p_1$, and for $i=n-4$ the last one is the gap to the right of $p_n$. So the strand of a window crosses exactly three verticals, those in the other gaps between $p_{i-1}$ and $p_{i+4}$. The number of verticals before the first strand is $a_1=i_1-2\ge0$, the number behind the last strand is $n-4-i_r\ge0$, and between the strands of the windows at $i_k$ and $i_{k+1}$ there are $v_k=i_{k+1}-i_k-7\ge2$ verticals.
+
+Let $\Sigma$ be a strip $|y|\le Y$ that contains $S$ and all points of the strands on the lines $l$. The leftmost and the rightmost cell of $\Sigma$ contain no point, and each other cell contains exactly one. This is clear in a slab between two neighbouring verticals that contains no part of a strand, and in the two slabs inside a window. In the slab with the start of a strand, $s$ and $l$ cut off the point $p_{i-1}$, and $p_{i-2}$ lies in the other cell; for $i=2$ the other cell is the leftmost cell. The same holds at the finish.
+
+\emph{The layout outside $\Sigma$.} We describe the continuation of the strands by a layout. Its items from left to right are the verticals and, for each window, the lines $s$ and $f$, which are two ends that belong together. Table~\ref{tab:strands} contains a layout $Z(a,b)$ for all $0\le a,b\le4$ with $a+b$ even except $a=b=0$, and a layout $C(a,b)$ for all $0\le a,b\le4$ with $a+b$ odd. The items are $a$ verticals, a start, three verticals, a finish, and $b$ verticals. In $Z(a,b)$ the start has a lower and the finish an upper foot, in $C(a,b)$ both have an upper foot. The mirror images serve for the other sides. In these layouts both crossing graphs are trees. If $b\ge1$, then the last item is upright and all others are low; if $a\ge1$, then the first item satisfies (E). So the layouts can be glued to $P_5$, $P_2$ and to each other at an end with at least one vertical. Gluing $P_5$ in front or behind adds four verticals there. So $Z(a,b)$ exists for all $a,b\ge0$ with $a+b$ even except $a=b=0$, and $C(a,b)$ for all $a,b\ge0$ with $a+b$ odd.
+
+We choose for the $k$-th window a layout $\Lambda_k=Z(a_k,b_k)$ or $C(a_k,b_k)$ according to its type, or the mirror image, and glue $\Lambda_1*\dots*\Lambda_r$. Between the ends of two neighbouring windows this leaves $b_k+a_{k+1}-2$ verticals. So we need $b_k+a_{k+1}=v_k+2$. The number $a_1=i_1-2$ is given. If $a_k$ is given and $k<r$, then the type prescribes the parity of $b_k$; we take $b_k\in\{1,2\}$ and $a_{k+1}=v_k+2-b_k\ge2$. For $k=r$ the number $b_r=n-4-i_r$ is given, and it must have the parity prescribed by $a_r$ and the type.
+
+If this parity is right, the layout is complete. If it is wrong, we insert $P_2$ between $\Lambda_1$ and $\Lambda_2$. The first and the last item of $P_2$ are removed by the gluing, and we let its two middle items stand in the same gap of $S$. Then the number of gaps with verticals between the two strands is $b_1+a_2-1$, so $a_2=v_1+1-b_1\ge1$. Compared with the first attempt the parity of $a_2$ has changed, so also those of $b_2$, $a_3$ and so on up to $a_r$, and now $b_r$ has the right parity.
+
+\emph{The drawing.} We realize the layout with the abscissae of the strands and with slopes $\lambda m_i$, where the $m_i$ are as in Lemma~\ref{lem:flat} and $\lambda>0$ is very small. Then inside $\Sigma$ all lines of items are nearly vertical, and the cells and their points are as described. The feet of the items on the lines $y=\pm Y$ are close to the $t_i$, so Lemma~\ref{lem:flat} applies above and below $\Sigma$, and all wedges are far outside. By (L3) we get one polygon $P$. No three links pass through one point, as in Lemma~\ref{lem:realize}. We apply Lemma~\ref{lem:strip}. Without $P_2$ we have $p=1$. With $P_2$ the crossing graph of $U$ has two components, each occupying consecutive items, and the gap between them is the one between the two middle items of $P_2$. This is the gap in (c), since the vertical ray above its midpoint meets no wedge. The slab between these two items contains no point of $S$. So in both cases every bounded face contains exactly one inner cell, and one point of $S$.
+
+\emph{Links.} There are $n+1-4r$ verticals without $P_2$ and one more with $P_2$. Each vertical is one link. A strand gives three links, one on $s$, one on $l$ and one on $f$. So there are $n+1-r$ or $n+2-r$ links. By Lemma~\ref{lem:flat}(a) the drawing lies over a small neighbourhood of the interval from the first to the last item, and these can be placed as close to $p_1$ and $p_n$ as we like.
+\end{proof}
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{l|l|l|l}
+$a,b$ & $U$ & $D$ & sizes, falling\\\hline
+\multicolumn{4}{c}{$Z(a,b)$: start below, finish above}\\\hline
+$0,2$ & $15\;24\;36$ & $03\;16\;25$ & $\bar 0\,3\,\bar 4\,\bar 2\,\bar 5\,\bar 1$ \\
+$0,4$ & $13\;26\;48\;57$ & $06\;18\;25\;37$ & $\bar 3\,5\,\bar 0\,\bar 1\,2\,4\,6\,7$ \\
+$1,1$ & $04\;26\;35$ & $03\;16\;24$ & $3\,0\,4\,\bar 1\,2\,5$ \\
+$1,3$ & $04\;27\;35\;68$ & $03\;18\;26\;47$ & $3\,0\,\bar 4\,5\,6\,\bar 1\,2\,7$ \\
+$2,0$ & $04\;16\;35$ & $03\;15\;24$ & $\bar 2\,3\,0\,4\,5\,1\,6$ \\
+$2,2$ & $04\;17\;35\;68$ & $03\;18\;25\;47$ & $\bar 2\,3\,0\,\bar 4\,5\,6\,\bar 7\,\bar 1$ \\
+$2,4$ & $04\;17\;35\;69\;8x$ & $03\;18\;24\;5x\;79$ & $\bar 2\,3\,0\,4\,6\,\bar 7\,\bar 1\,\bar 5\,8\,9$ \\
+$3,1$ & $05\;18\;27\;46$ & $02\;14\;36\;58$ & $\bar 3\,4\,2\,0\,1\,\bar 5\,6\,7$ \\
+$3,3$ & $05\;1x\;28\;46\;79$ & $02\;15\;3x\;48\;69$ & $\bar 6\,2\,0\,\bar 4\,\bar 3\,5\,7\,1\,8\,9$ \\
+$4,0$ & $05\;18\;27\;36$ & $03\;17\;25\;46$ & $3\,0\,\bar 4\,5\,2\,6\,7\,1\,8$ \\
+$4,2$ & $02\;16\;39\;57\;8x$ & $04\;1x\;27\;35\;69$ & $4\,0\,5\,\bar 2\,3\,\bar 6\,\bar 1\,7\,8\,9$ \\
+$4,4$ & $02\;16\;39\;57\;8y\;xz$ & $04\;1x\;26\;35\;7z\;9y$ & $4\,0\,5\,\bar 2\,3\,\bar 6\,\bar 1\,8\,\bar 9\,\bar 7\,x\,y$ \\\hline
+\multicolumn{4}{c}{$C(a,b)$: start and finish above}\\\hline
+$0,1$ & $03\;15\;24$ & $13\;25$ & $0\,3\,\bar 4\,1\,\bar 2$ \\
+$0,3$ & $02\;14\;36\;57$ & $16\;25\;37$ & $0\,\bar 2\,\bar 4\,\bar 1\,5\,\bar 6\,\bar 3$ \\
+$1,0$ & $02\;14\;35$ & $03\;24$ & $1\,\bar 2\,\bar 0\,3\,4\,5$ \\
+$1,2$ & $03\;16\;24\;57$ & $04\;27\;36$ & $\bar 3\,\bar 0\,\bar 4\,1\,\bar 2\,5\,6$ \\
+$1,4$ & $02\;18\;37\;46\;59$ & $03\;28\;47\;69$ & $5\,\bar 6\,3\,0\,1\,\bar 4\,\bar 2\,7\,8$ \\
+$2,1$ & $03\;16\;24\;57$ & $04\;17\;35$ & $2\,\bar 3\,\bar 0\,4\,5\,\bar 6\,\bar 1$ \\
+$2,3$ & $03\;17\;24\;59\;68$ & $04\;19\;37\;58$ & $2\,\bar 3\,\bar 0\,4\,6\,\bar 7\,8\,\bar 1\,5$ \\
+$3,0$ & $03\;16\;24\;57$ & $02\;15\;46$ & $2\,0\,3\,\bar 4\,5\,1\,6\,7$ \\
+$3,2$ & $03\;19\;25\;47\;68$ & $02\;15\;48\;69$ & $2\,0\,3\,5\,\bar 7\,\bar 4\,\bar 8\,1\,\bar 6$ \\
+$3,4$ & $03\;18\;25\;46\;7x\;9y$ & $04\;1y\;28\;5x\;69$ & $\bar 3\,\bar 0\,4\,\bar 6\,\bar 5\,\bar 2\,7\,\bar 8\,\bar 1\,9\,x$ \\
+$4,1$ & $02\;17\;39\;46\;58$ & $03\;19\;26\;57$ & $\bar 2\,\bar 0\,4\,6\,\bar 8\,3\,\bar 5\,\bar 7\,\bar 1$ \\
+$4,3$ & $02\;1x\;39\;46\;58\;7y$ & $03\;1y\;27\;5x\;69$ & $\bar 2\,\bar 0\,4\,\bar 6\,7\,\bar 8\,3\,\bar 5\,9\,\bar x\,\bar 1$
+\end{tabular}
+\caption{The $24$ layouts for strands with three crossings. The items are numbered from $0$; $x,y,z$ stand for $10,11,12$. The start is item $a$ and the finish is item $a+4$. Bars mark negative slopes. If $b\ge1$, the last item is upright and does not appear in the list of sizes. The conditions (L1) to (L3), (E) for $a\ge1$, and the tree property of the crossing graphs can be checked by hand from the matchings and the order of the sizes; they, and the signs, have also been checked by exact computation.}
+\label{tab:strands}
+\end{table}
+
+\subsection{Proof of Theorem~\ref{thm:D}(ii)}
+
+Let $c$ be the largest number of points of $S$ on a line, $d=n-c$, and suppose that $c<6d+5$. We may assume $n\ge2$. If $c'\ge6(n-c')+5$ for the number $c'$ of points on some line, then also $c\ge6d+5$, so this is the situation of (ii).
+
+\emph{Case 1: $c\ge\frac{6n}{119}$.} We show that $L(S)\le n-\frac c6+18$. For $c\le10$ this follows from $L(S)\le n+3$. Let $c\ge11$, let $l$ be a line with $c$ points of $S$, and $d'=\lfloor(c-5)/6\rfloor$. Then $1\le d'<d$ and $c\ge6d'+5$. We sweep the plane by a line that is nearly parallel to $l$, such that the $c$ points on $l$ are met one after the other without another point between them, and no two points are met at the same time. Let $B$ consist of the points on $l$ and $d'$ further points such that the points of $B$ are consecutive in this order. By Theorem~\ref{thm:near} the set $B$ has a drawing with at most $c+2$ links. The points before $B$ and the points behind $B$ have drawings with at most three links more than points. All three drawings can be chosen in disjoint parallel strips. By Lemma~\ref{lem:join} we get
+\[
+ L(S)\le(c+2)+(d-d'+6)+8=n-d'+16\le n-\frac{c-10}6+16<n-\frac c6+18 .
+\]
+With $c\ge\frac{6n}{119}$ this gives $L(S)\le\frac{118}{119}n+18$.
+
+\emph{Case 2: $c<\frac{6n}{119}$.} We choose coordinates such that the abscissae of the points are distinct and sort the points by abscissa. We put $T=107$, so that $T+5=112$. This is the least $T$ for which the estimate for a loose group and a block below holds. We cut the sequence as follows. We go from left to right to the first place where $T$ consecutive points lie on a line $l$. From there on we take points as long as the number $c'$ of points taken on $l$ and the number $d'$ of points taken off $l$ satisfy $c'\ge6d'+5$. If this fails for the next point, the points taken so far form a \emph{block}, and we continue in the same way behind it. If the points come to an end before it fails, the points taken form the \emph{rest} $R$. The points between the blocks form the \emph{loose groups}. So the sequence consists of $A_1,B_1,A_2,B_2,\dots,A_b,B_b,A_{b+1},R$, where the $B_i$ are the blocks and the loose groups $A_i$ and the rest $R$ may be empty. No $T$ consecutive points of a loose group lie on a line. We draw all groups in disjoint vertical strips and join them.
+
+\emph{Loose groups.} We claim that a loose group $A$ of $a\ge1$ points has a drawing with at most
+\begin{equation}\label{eq:loose}
+ a-\frac a{112}+5
+\end{equation}
+links. If the groups of four consecutive points at $T-3$ consecutive places were all contained in lines, then these lines would coincide, since neighbouring groups have three common points, and $T$ consecutive points would lie on a line. So among any $T-3$ consecutive places between $2$ and $a-4$ there is a window. Choose the first window, then the first one at distance at least $9$ from it, and so on. The $k$-th window is at a place not later than $T-2+(k-1)(T+5)$. So there are $f=\lfloor(a+3)/112\rfloor$ windows at distances of at least $9$. If $f\ge2$, then Proposition~\ref{prop:windows} gives at most $a+2-f\le a+2-\frac{a-108}{112}<a-\frac a{112}+3$ links. If $f\le1$, then $a\le220$, and there is a drawing with $a+3\le a-\frac a{112}+5$ links.
+
+\emph{Blocks.} Let $B$ be a block with $c'$ points on its line and $d'$ points off it. The next point was not on the line, and it violated the condition. So $107\le c'\le6d'+10$. This gives $d'\ge17$, $|B|=c'+d'\ge124$ and $d'\ge(|B|-10)/7$. By Theorem~\ref{thm:near} the block has a drawing with at most
+\[
+ c'+2=|B|-d'+2\le|B|-\frac{|B|}7+\frac{24}7
+\]
+links.
+
+\emph{A loose group and the block behind it,} with one join before and one behind the block, contribute at most
+\[
+ |A_i|-\frac{|A_i|}{112}+5+|B_i|-\frac{|B_i|}7+\frac{24}7+8\ \le\ \Bigl(1-\frac1{112}\Bigr)\bigl(|A_i|+|B_i|\bigr)
+\]
+links, because $|B_i|\bigl(\frac17-\frac1{112}\bigr)\ge124\cdot\frac{15}{112}>\frac{115}7=5+\frac{24}7+8$. If $A_i$ is empty, the contribution is smaller.
+
+\emph{The end.} The rest $R$ has $c'\ge6d'+5$, so by Theorem~\ref{thm:near} it has a drawing with at most $|R|+2$ links, and $|R|=c'+d'\le\frac76c'\le\frac76c<\frac n{17}$. The last loose group costs at most $|A_{b+1}|-|A_{b+1}|/112+5$ links, and it is joined to $R$ by $4$ links. Altogether
+\[
+ L(S)\le n-\frac{n-|R|}{112}+5+4+2\le n-\frac{16}{17\cdot112}\,n+11=n-\frac n{119}+11 .
+\]
+This proves (ii). The last statement of Theorem~\ref{thm:D} follows: if $L(S)>\frac{118}{119}n+18$, then by (ii) some line contains $c\ge6(n-c)+5$ points of $S$, so $c>\frac67n$, and $L(S)=\ev(c)$ by (i).\qed
+
+\section{Computations}\label{sec:comp}
+
+\emph{What rests on a computation.} Two statements depend on a computer: Proposition~\ref{prop:thirteen}, which is the case $n=13$ of Theorem~\ref{thm:B}, and Proposition~\ref{prop:even}. In both cases the computation decides whether a given polygon with rational vertices is a drawing of a given finite set of rational points. It checks that all crossings are proper and that no three links pass through a point, traces the faces, and locates every point in its face. All numbers are fractions of integers. The passage from rational approximations to the regular polygon uses the distance bound in the proof of Proposition~\ref{prop:thirteen}. For Proposition~\ref{prop:even} the polygons were built from the same lists of chords and verified by two programs that share no code; the $13$-gon was verified by two programs that locate the points in the faces by different methods.
+
+\emph{Checks of the hand proofs.} The conditions on the layouts of Tables~\ref{tab:small} and \ref{tab:strands} involve only the matchings and the order of the sizes. They were checked from these data, and also by exact intersection of the wedges for realizations with large slopes. Lemma~\ref{lem:eight} was confirmed by two programs that treat all systems of signs, one for each triple of the eight points, that satisfy the conditions valid for every four points: one program uses a satisfiability solver, the other enumerates the $1\,232\,944$ systems. The constructions in the proofs of Theorems~\ref{thm:A}, \ref{thm:B}, \ref{thm:C} and \ref{thm:D}(i), and the windows and joins used for Theorem~\ref{thm:D}(ii), were carried out in exact arithmetic for about one thousand point sets of various kinds. Each resulting polygon was accepted by a verifier that reads only the polygon and the points, and polygons that were spoiled on purpose were rejected. No proof depends on these checks.
+
+\emph{Formalization.} Two parts of the proofs are formalized in Lean~4.36.0 with the library Mathlib (commit \path{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}). The first is Lemma~\ref{lem:eight}, under the name \texttt{eight\_points}. The path in (b) is given there by the two lines that carry its links and that meet between the abscissae of $q_4$ and $q_5$. The theorem \texttt{example8\_spec} states that the eight points of Figure~\ref{fig:eight} satisfy the hypotheses of the lemma and that (a) fails for them. The second part is the count in the proof of Lemma~\ref{lem:lower}, under the names \texttt{crossing\_count} and \texttt{parity\_lower}: if a closed polygon has no vertex on a line and meets each of the $c+1$ intervals into which $c$ points divide this line, then the number of links that cross the line is even and at least $c+1$, so the polygon has at least $c+1$ links, and at least $c+2$ if $c$ is even. That the polygon meets each interval is a hypothesis there; in Lemma~\ref{lem:lower} it follows from the faces of the drawing. The formal proofs use only the standard axioms of Lean. Drawings, their faces and the number $L(S)$ are not formalized, and neither are the choice of the line $\ell$ in the proof of Lemma~\ref{lem:lower}, the use of Lemma~\ref{lem:eight} in the proof of Theorem~\ref{thm:C}, and the other statements of the paper. In particular, none of Theorems~\ref{thm:A} to \ref{thm:D} is formalized as a whole.
+
+\section{Open questions}\label{sec:open}
+
+\begin{question}
+What is the largest value of $L(S)$ over all sets $S$ of $n$ points without three points on a line, asymptotically? By Theorems~\ref{thm:B} and \ref{thm:C} it lies between $\frac n2$ and $\frac45n+24$.
+\end{question}
+
+In our proof one path crosses the verticals. For points on the graph of a strictly convex function a line separates at most two of the disjoint consecutive pairs, so a single path cannot give a bound below $\frac34n$ by our count. The only lower bound that we know for such sets is $\frac n2$.
+
+\begin{question}
+What are the best constants in Theorem~\ref{thm:D}? In particular, let $c$ points of $S$ lie on a line and $d$ points off it. For which numbers $\gamma$ does $c\ge\gamma d$, with $d$ large, imply $L(S)=\ev(c)$?
+\end{question}
+
+Our proof uses six points on the line for every point off it. For given $d$ the largest values of $c$ that Theorem~\ref{thm:D}(i) does not cover are $6d+3$ and $6d+4$.
+
+\begin{question}
+Is the link number of the regular $n$-gon equal to $\frac n2$ or to $\frac n2+1$ for every even $n\ge16$, and which of the two is it?
+\end{question}
+
+It is NP-hard to approximate $L(S)$ within an additive error of $|S|^\theta$ for some constant $\theta>0$, also for sets without three points on a line \cite{Companion}. By Theorem~\ref{thm:D} the sets with $L(S)>\frac{118}{119}n+18$ are an exception: for them $L(S)$ can be read off from the largest number of points on a line.
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude Opus, found the results of this paper. Claude Opus wrote the arguments, the programs and the text, and Claude Fable and Claude Mythos checked them. The author takes full responsibility for the content of the published article.
+
+\section*{Data availability statement}
+The supplementary material, available in the folder \texttt{links} of \url{https://github.com/pidzso/gj61}, contains the polygons of Propositions~\ref{prop:thirteen} and \ref{prop:even} with the programs that verify them and construct those of Proposition~\ref{prop:even}, the layouts of Tables~\ref{tab:small} and \ref{tab:strands} with the programs that check their conditions, the two programs for Lemma~\ref{lem:eight}, the programs that carry out on examples the constructions of Theorems~\ref{thm:A}, \ref{thm:B}, \ref{thm:C} and \ref{thm:D}(i) and the windows and joins used for Theorem~\ref{thm:D}(ii), the controls that must fail, and the Lean~4 formalization described in Section~\ref{sec:comp}. A program that reports a drawing as valid has traced all faces of the polygon and located every point in exact arithmetic.
+
+{\small\begin{thebibliography}{99}
+
+\bibitem{Acan} H. Acan, Forests of chord diagrams with a given number of trees, preprint, arXiv:1501.01492 (2015).
+
+\bibitem{Akitaya} H. A. Akitaya, G. Aloupis, A. Biniaz, P. Bose, J.-L. De Carufel, C. Gavoille, J. Iacono, L. Kleist, M. Smid, D. Souvaine, L. Theocharous, An improved bound for plane covering paths, in: \emph{Proceedings of the 33rd European Symposium on Algorithms (ESA 2025)}, LIPIcs 351, 75:1--75:10; arXiv:2507.06477.
+
+\bibitem{Biniaz} A. Biniaz, Improved bounds for covering paths and trees in the plane, J. Comput. Geom. 15 (2024), no. 1, 88--108.
+
+\bibitem{BU} R. P. Boland, J. Urrutia, Separating collections of points in Euclidean spaces, Inform. Process. Lett. 53 (1995), no. 4, 177--183.
+
+\bibitem{Brunner} J. Brunner, L. Chung, M. Damian, E. D. Demaine, D. Hendrickson, Grid sona drawings for 2-scaled point sets, accepted for the 38th Canadian Conference on Computational Geometry (CCCG 2026), \url{https://sites.google.com/view/cccg-2026/accepted-papers}.
+
+\bibitem{BFH} A. P. Burger, E. Feder, H. Harborth, Numbers of crossings for cycle graphs, Geombinatorics 28 (2019), no. 3, 158--170.
+
+\bibitem{Chiu} M.-K. Chiu, E. D. Demaine, J. Diomidova, D. Eppstein, R. A. Hearn, A. Hesterberg, M. Korman, I. Parada, M. Rudoy, New results in sona drawing: hardness and TSP separation, Proc. 32nd Canadian Conference on Computational Geometry (CCCG 2020); arXiv:2007.15784.
+
+\bibitem{Damian} M. Damian, E. D. Demaine, M. L. Demaine, V. Dujmovi\'c, D. El-Khechen, R. Flatland, J. Iacono, S. Langerman, H. Meijer, S. Ramaswami, D. L. Souvaine, P. Taslakian, G. T. Toussaint, Curves in the sand: algorithmic drawing, Proc. 18th Canadian Conference on Computational Geometry (CCCG 2006), Kingston, Ontario, 2006.
+
+\bibitem{DDTT} E. D. Demaine, M. L. Demaine, P. Taslakian, G. T. Toussaint, Sand drawings and Gaussian graphs, J. Math. Arts 1 (2007), no. 2, 125--132.
+
+\bibitem{DP} S. Dulucq, J.-G. Penaud, Cordes, arbres et permutations, Discrete Math. 117 (1993), no. 1--3, 89--105.
+
+\bibitem{DGKT} A. Dumitrescu, D. Gerbner, B. Keszegh, C. D. T\'oth, Covering paths for planar point sets, Discrete Comput. Geom. 51 (2014), no. 2, 462--484.
+
+\bibitem{FMP} R. Freimer, J. S. B. Mitchell, C. D. Piatko, On the complexity of shattering using arrangements, Proc. 2nd Canadian Conference on Computational Geometry (CCCG 1990), 218--222.
+
+\bibitem{Grunbaum} B. Gr\"unbaum, Selfintersections of polygons, Geombinatorics 8 (1998), no. 2, 37--45.
+
+\bibitem{Companion} B. Pej\'o, Finding the fewest links of a sona drawing is NP-hard, manuscript, 2026, folder \texttt{hardness} of \url{https://github.com/pidzso/gj61}.
+
+\bibitem{Steinitz} E. Steinitz, \"Uber die Maximalzahl der Doppelpunkte bei ebenen Polygonen von gerader Seitenzahl, Math. Z. 17 (1923), 116--129.
+
+\end{thebibliography}}
+
+\end{document}

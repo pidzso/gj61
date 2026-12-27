@@ -1,0 +1,15 @@
+# Proposition 6.9: chords and joints for n = 16, 18, 20. The numbers 0, ..., n-1 are the midpoints of the edges of the
+# regular n-gon in counterclockwise order; number k lies on the edge between the vertices k and k+1.
+# chords a b: a link runs on the line through the midpoints a and b. joints c>d: the link that leaves the polygon at c meets
+# the link that enters it at d outside the polygon. The last link of the drawing joins the free ends behind 0 and 2.
+# For n = b+6s with b in {16, 18, 20}, the numbers from 7 on are increased by 6s, the chord 5 8 is replaced by the chords
+# j j+3 for j = 5, 7, ..., 5+6s, and the joints 4 7 and 6 9 by the joints j j+3 for j = 4, 6, ..., 6+6s.
+n 16
+chords 0 4, 1 15, 2 13, 3 6, 5 8, 7 10, 9 11, 12 14
+joints 1 5, 14 3, 4 7, 6 9, 8 12, 10 15, 11 13
+n 18
+chords 0 4, 1 17, 2 16, 3 6, 5 8, 7 10, 9 12, 11 14, 13 15
+joints 1 5, 15 3, 4 7, 6 9, 8 11, 10 13, 12 17, 14 16
+n 20
+chords 0 4, 1 19, 2 17, 3 6, 5 8, 7 10, 9 12, 11 14, 13 15, 16 18
+joints 1 5, 18 3, 4 7, 6 9, 8 11, 10 13, 12 17, 14 16, 15 19
