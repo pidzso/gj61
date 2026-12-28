@@ -705,6 +705,161 @@ theorem card_pairings : Nat.card {f : Fin 12 → Fin 12 // IsPairing f} = 10395 
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype, Equiv.Perm.card_of_cycleType]
   decide +kernel
 
+/-! ### The crossings of the two pairings, and the step from valid pairings to trees -/
+
+/-- Proof of Lemma 5.1: in the pairing OFF the five crossings are those of the rays 2,4; 4,10; 1,6; 5,8; 10,11. -/
+theorem crossSet_off : crossSet off = {(2, 4), (4, 10), (1, 6), (5, 8), (10, 11)} := by
+  have h : ∀ k : Fin 12, dig offCode k = off k := by decide +kernel
+  have hl : crossings offCode = [(1, 6), (2, 4), (4, 10), (5, 8), (10, 11)] := by decide +kernel
+  rw [← crossings_eq isPairing_off h, hl]
+  decide +kernel
+
+/-- Proof of Lemma 5.1: in the pairing ON the five crossings are those of the rays 1,6; 3,6; 0,7; 5,8; 5,9. -/
+theorem crossSet_on : crossSet on = {(1, 6), (3, 6), (0, 7), (5, 8), (5, 9)} := by
+  have h : ∀ k : Fin 12, dig onCode k = on k := by decide +kernel
+  have hl : crossings onCode = [(0, 7), (1, 6), (3, 6), (5, 8), (5, 9)] := by decide +kernel
+  rw [← crossings_eq isPairing_on h, hl]
+  decide +kernel
+
+/-- The counting step in the proof of Lemma 5.1. `F` is the set of the faces of the union of the six wedges, and `sector k`
+is the face that contains the far sector number `k`. The two geometric facts are hypotheses: `euler`, there are `7 + χ`
+faces if there are `χ` crossings; and `conn`, the graph is connected if and only if no face contains two far sectors. Then
+every face contains exactly one far sector if and only if the graph is a tree. -/
+theorem valid_iff_isTree {F : Type*} [Fintype F] {f : Fin 12 → Fin 12} (hf : IsPairing f) (sector : Fin 12 → F)
+    (euler : Fintype.card F = 7 + (crossSet f).card)
+    (conn : (endGraph f).Connected ↔ Function.Injective sector) :
+    (∀ φ : F, ∃! k, sector k = φ) ↔ (endGraph f).IsTree := by
+  rw [← Function.bijective_iff_existsUnique, isTree_iff hf]
+  constructor
+  · intro h
+    have hc : Fintype.card (Fin 12) = Fintype.card F := Fintype.card_of_bijective h
+    rw [Fintype.card_fin] at hc
+    exact ⟨conn.2 h.1, by omega⟩
+  · rintro ⟨h1, h2⟩
+    have hc : Fintype.card (Fin 12) = Fintype.card F := by rw [Fintype.card_fin]; omega
+    exact (Fintype.bijective_iff_injective_and_card sector).2 ⟨conn.1 h1, hc⟩
+
+/-- Lemma 5.1 under the two geometric hypotheses of `valid_iff_isTree`: a pairing is valid if and only if it is OFF or ON. -/
+theorem switch_valid {F : Type*} [Fintype F] {f : Fin 12 → Fin 12} (hf : IsPairing f) (sector : Fin 12 → F)
+    (euler : Fintype.card F = 7 + (crossSet f).card)
+    (conn : (endGraph f).Connected ↔ Function.Injective sector) :
+    (∀ φ : F, ∃! k, sector k = φ) ↔ f = off ∨ f = on := by
+  rw [valid_iff_isTree hf sector euler conn, switch_table f hf]
+
+/-! ### The crossing graph of the wedges -/
+
+/-- The six wedges: one for every pair, named by the smaller of its two rays. -/
+abbrev Wedge (f : Fin 12 → Fin 12) : Type := {i : Fin 12 // i < f i}
+
+/-- The wedge of a ray. -/
+def wedgeOf {f : Fin 12 → Fin 12} (hf : IsPairing f) (i : Fin 12) : Wedge f :=
+  if h : i < f i then ⟨i, h⟩ else ⟨f i, by rw [hf.1]; exact lt_of_le_of_ne (not_lt.1 h) (hf.2 i)⟩
+
+/-- The crossing graph: two different wedges are joined if a ray of one crosses a ray of the other. -/
+def wedgeGraph (f : Fin 12 → Fin 12) : SimpleGraph (Wedge f) where
+  Adj w w' := w ≠ w' ∧ ∃ i j : Fin 12, (i = w.1 ∨ i = f w.1) ∧ (j = w'.1 ∨ j = f w'.1) ∧ i ≠ j ∧ Cross f i j
+  symm := ⟨by
+    rintro w w' ⟨h, i, j, hi, hj, hne, s, t, hs, ht, hp⟩
+    exact ⟨h.symm, j, i, hj, hi, hne.symm, t, s, ht, hs, hp.symm⟩⟩
+  loopless := ⟨fun w h => h.1 rfl⟩
+
+lemma wedgeOf_val {f : Fin 12 → Fin 12} (hf : IsPairing f) (i : Fin 12) :
+    (wedgeOf hf i).1 = i ∨ (wedgeOf hf i).1 = f i := by
+  by_cases h : i < f i
+  · left
+    unfold wedgeOf
+    rw [dite_eq_left h]
+  · right
+    unfold wedgeOf
+    rw [dite_eq_right h]
+
+lemma wedgeOf_self {f : Fin 12 → Fin 12} (hf : IsPairing f) (w : Wedge f) : wedgeOf hf w.1 = w := by
+  unfold wedgeOf
+  rw [dite_eq_left w.2]
+
+lemma wedgeOf_partner {f : Fin 12 → Fin 12} (hf : IsPairing f) (i : Fin 12) : wedgeOf hf (f i) = wedgeOf hf i := by
+  refine Subtype.ext ?_
+  by_cases h : i < f i
+  · have h' : ¬ f i < f (f i) := by rw [hf.1]; exact not_lt.2 h.le
+    have e1 : (wedgeOf hf (f i)).1 = f (f i) := by unfold wedgeOf; rw [dite_eq_right h']
+    have e2 : (wedgeOf hf i).1 = i := by unfold wedgeOf; rw [dite_eq_left h]
+    rw [e1, e2, hf.1]
+  · have h' : f i < f (f i) := by rw [hf.1]; exact lt_of_le_of_ne (not_lt.1 h) (hf.2 i)
+    have e1 : (wedgeOf hf (f i)).1 = f i := by unfold wedgeOf; rw [dite_eq_left h']
+    have e2 : (wedgeOf hf i).1 = f i := by unfold wedgeOf; rw [dite_eq_right h]
+    rw [e1, e2]
+
+lemma wedge_reach_of_adj {f : Fin 12 → Fin 12} (hf : IsPairing f) {i j : Fin 12} (h : (endGraph f).Adj i j) :
+    (wedgeGraph f).Reachable (wedgeOf hf i) (wedgeOf hf j) := by
+  obtain ⟨hne, h1 | h1 | h1⟩ := h
+  · have e : wedgeOf hf j = wedgeOf hf i := by rw [← h1, wedgeOf_partner]
+    rw [e]
+  · have e : wedgeOf hf i = wedgeOf hf j := by rw [← h1, wedgeOf_partner]
+    rw [e]
+  · by_cases e : wedgeOf hf i = wedgeOf hf j
+    · rw [e]
+    · have mem : ∀ k : Fin 12, k = (wedgeOf hf k).1 ∨ k = f (wedgeOf hf k).1 := fun k => by
+        rcases wedgeOf_val hf k with h | h
+        · exact Or.inl h.symm
+        · exact Or.inr (by rw [h, hf.1])
+      exact SimpleGraph.Adj.reachable ⟨e, i, j, mem i, mem j, hne, h1⟩
+
+lemma end_reach_wedge {f : Fin 12 → Fin 12} (hf : IsPairing f) (i : Fin 12) :
+    (endGraph f).Reachable i (wedgeOf hf i).1 := by
+  rcases wedgeOf_val hf i with h | h
+  · rw [h]
+  · rw [h]
+    exact SimpleGraph.Adj.reachable ⟨(hf.2 i).symm, Or.inl rfl⟩
+
+lemma end_reach_of_adj {f : Fin 12 → Fin 12} (hf : IsPairing f) {w w' : Wedge f} (h : (wedgeGraph f).Adj w w') :
+    (endGraph f).Reachable w.1 w'.1 := by
+  obtain ⟨-, i, j, hi, hj, hne, hc⟩ := h
+  have p : ∀ k : Fin 12, (endGraph f).Reachable k (f k) := fun k =>
+    SimpleGraph.Adj.reachable ⟨(hf.2 k).symm, Or.inl rfl⟩
+  have a1 : (endGraph f).Reachable w.1 i := by
+    rcases hi with hi | hi
+    · rw [hi]
+    · rw [hi]
+      exact p _
+  have a2 : (endGraph f).Reachable j w'.1 := by
+    rcases hj with hj | hj
+    · rw [hj]
+    · rw [hj]
+      exact (p _).symm
+  have a3 : (endGraph f).Reachable i j := SimpleGraph.Adj.reachable ⟨hne, Or.inr (Or.inr hc)⟩
+  exact a1.trans (a3.trans a2)
+
+/-- Uniting the two rays of every pair to one vertex does not change whether the graph is connected. -/
+theorem connected_iff_wedges {f : Fin 12 → Fin 12} (hf : IsPairing f) :
+    (endGraph f).Connected ↔ (wedgeGraph f).Connected := by
+  have up : ∀ {a b : Fin 12}, (endGraph f).Walk a b → (wedgeGraph f).Reachable (wedgeOf hf a) (wedgeOf hf b) := by
+    intro a b w
+    induction w with
+    | nil => exact SimpleGraph.Reachable.refl _
+    | cons h _ ih => exact (wedge_reach_of_adj hf h).trans ih
+  have down : ∀ {a b : Wedge f}, (wedgeGraph f).Walk a b → (endGraph f).Reachable a.1 b.1 := by
+    intro a b w
+    induction w with
+    | nil => exact SimpleGraph.Reachable.refl _
+    | cons h _ ih => exact (end_reach_of_adj hf h).trans ih
+  constructor
+  · intro hc
+    have hne : Nonempty (Wedge f) := ⟨wedgeOf hf 0⟩
+    refine ⟨fun w w' => ?_⟩
+    obtain ⟨p⟩ := hc.preconnected w.1 w'.1
+    have h := up p
+    rwa [wedgeOf_self, wedgeOf_self] at h
+  · intro hc
+    refine ⟨fun i j => ?_⟩
+    obtain ⟨p⟩ := hc.preconnected (wedgeOf hf i) (wedgeOf hf j)
+    exact (end_reach_wedge hf i).trans ((down p).trans (end_reach_wedge hf j).symm)
+
+/-- Lemma 5.1 in terms of the crossing graph of the six wedges: it is connected and there are five crossings (so it is a
+tree, the crossings being its edges) if and only if the pairing is OFF or ON. -/
+theorem switch_table_wedges (f : Fin 12 → Fin 12) (hf : IsPairing f) :
+    ((wedgeGraph f).Connected ∧ (crossSet f).card = 5) ↔ f = off ∨ f = on := by
+  rw [← connected_iff_wedges hf, ← isTree_iff hf, switch_table f hf]
+
 /-! ### In-ends and out-ends -/
 
 /-- The strands: for the positions 1, 2, 3 (here 0, 1, 2) the in-ends and the out-ends, in the state OFF, of the root strand and
@@ -730,3 +885,9 @@ end GJ61Hardness
 #print axioms GJ61Hardness.switch_two
 #print axioms GJ61Hardness.card_pairings
 #print axioms GJ61Hardness.switch_strands
+#print axioms GJ61Hardness.crossSet_off
+#print axioms GJ61Hardness.crossSet_on
+#print axioms GJ61Hardness.valid_iff_isTree
+#print axioms GJ61Hardness.switch_valid
+#print axioms GJ61Hardness.connected_iff_wedges
+#print axioms GJ61Hardness.switch_table_wedges

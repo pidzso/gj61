@@ -41,6 +41,8 @@ def check(V, S):
             if s[0]*s[1] > 0 or s[2]*s[3] > 0:
                 continue
             if 0 in s:
+                if s == [0, 0, 0, 0] and (max(a, b) < min(c, d) or max(c, d) < min(a, b)):
+                    continue            # two links on one line that do not meet (points on a line are ordered as pairs)
                 return 'links %d and %d touch' % (i, j)
             u, w = Fraction(s[2])/(s[2]-s[3]), Fraction(s[0])/(s[0]-s[1])
             p = (a[0]+u*(b[0]-a[0]), a[1]+u*(b[1]-a[1]))

@@ -59,7 +59,7 @@ ylo=[];yhi=[]
 for i in range(K):
     u,v=V[prv[i]],V[i]; a,b=F(u[1],u[2]),F(v[1],v[2]); ylo.append(min(a,b)); yhi.append(max(a,b))
 yl=np.array([y.__floor__() for y in ylo],object); yh=np.array([y.__floor__() for y in yhi],object)  # for an integer p: p>y iff p>floor(y)
-hts={}                                          # vertices at integer heights: a ray must not hit one of them first
+hts={}                                          # vertices at integer heights: a ray must not start at one of them or hit one first
 for x,y,w in V:
     if y%w==0: hts.setdefault(y//w,[]).append(F(x,w))
 cnt=np.zeros(nf,int); out=0; ties=0
@@ -69,7 +69,7 @@ for px,py in pts:
     if len(g)==0: out+=1; continue
     w=g[np.argsort(d[g])]
     if len(w)>1 and d[w[1]]<=d[w[0]]*(1+1e-9): ties+=1; w=sorted(g,key=lambda k:F(-v[k],A[sp[k]]))
-    k=int(w[0]); j=int(sp[k]); a,b,c=L[j]; hx=F(c-b*py,a); s=-b*hx+a*py; assert not any(px<x<=hx for x in hts.get(py,())); n=bisect_left(seq[j],(s,-1)); assert n==len(seq[j]) or seq[j][n][0]!=s
+    k=int(w[0]); j=int(sp[k]); a,b,c=L[j]; hx=F(c-b*py,a); s=-b*hx+a*py; assert not any(px<=x<=hx for x in hts.get(py,())); n=bisect_left(seq[j],(s,-1)); assert n==len(seq[j]) or seq[j][n][0]!=s
     cnt[lab[2*(off[j]+n)+(1 if v[k]>0 else 0)]]+=1
 # the outside face: beyond the highest vertex
 t=max(range(K),key=lambda i:F(V[i][1],V[i][2])); j=nxt[t]; si=int(SG[j][t]>0); sj=int(SG[prv[t]][j]>0); ei=off[t]+(len(seq[t]) if (sj==0)==(D(t,j)>0) else 0); outer=lab[2*ei+1-si]

@@ -126,8 +126,110 @@ theorem parity_lower {m c : ℕ} [NeZero m] (v : ZMod m → ℝ × ℝ) (hv : �
     exact (Nat.not_even_iff_odd.mpr hc.add_one) h1
   omega
 
+/-- The even one of the numbers `c + 1` and `c + 2`. -/
+def ev (c : ℕ) : ℕ := if c % 2 = 0 then c + 2 else c + 1
+
+theorem ev_even (c : ℕ) : Even (ev c) := by
+  unfold ev
+  split_ifs with h <;> rw [Nat.even_iff] <;> omega
+
+/-- So such a polygon has at least `ev c` links. -/
+theorem links_ge_ev {m c : ℕ} [NeZero m] (v : ZMod m → ℝ × ℝ) (hv : ∀ i, (v i).2 ≠ 0)
+    (x : Fin c → ℝ) (hgap : ∀ j, ∃ t ∈ gap x j, ∃ i, ((t, 0) : ℝ × ℝ) ∈ link v i) :
+    ev c ≤ m := by
+  obtain ⟨h1, h2⟩ := parity_lower v hv x hgap
+  unfold ev
+  split_ifs with h
+  · exact h2 (Nat.even_iff.mpr h)
+  · exact h1
+
+/-- If such a polygon has exactly `c + 1` links, then every link has its ends on different
+sides of the axis. -/
+theorem all_links_cross {m c : ℕ} [NeZero m] (v : ZMod m → ℝ × ℝ) (hv : ∀ i, (v i).2 ≠ 0)
+    (x : Fin c → ℝ) (hgap : ∀ j, ∃ t ∈ gap x j, ∃ i, ((t, 0) : ℝ × ℝ) ∈ link v i)
+    (hm : m = c + 1) : ∀ i, (v i).2 * (v (i + 1)).2 < 0 := by
+  obtain ⟨-, h2⟩ := crossing_count v hv x hgap
+  have h3 : (crossing v).card ≤ m := by
+    simpa [ZMod.card] using Finset.card_le_univ (crossing v)
+  have h4 : crossing v = Finset.univ :=
+    Finset.eq_univ_of_card (crossing v) (by rw [ZMod.card]; omega)
+  intro i
+  have hi : i ∈ crossing v := by rw [h4]; exact Finset.mem_univ i
+  simp only [crossing, Finset.mem_filter, Finset.mem_univ, true_and] at hi
+  exact hi
+
+/-- Three points on the axis and a polygon with at most five links as above: exactly four
+links cross the axis. -/
+theorem four_crossings {m : ℕ} [NeZero m] (v : ZMod m → ℝ × ℝ) (hv : ∀ i, (v i).2 ≠ 0)
+    (x : Fin 3 → ℝ) (hgap : ∀ j, ∃ t ∈ gap x j, ∃ i, ((t, 0) : ℝ × ℝ) ∈ link v i)
+    (hm : m ≤ 5) : (crossing v).card = 4 := by
+  obtain ⟨⟨k, hk⟩, h2⟩ := crossing_count v hv x hgap
+  have h3 : (crossing v).card ≤ m := by
+    simpa [ZMod.card] using Finset.card_le_univ (crossing v)
+  omega
+
+/-! ### An instance: the polygon of Figure 1 -/
+
+/-- The six vertices of the polygon of Figure 1, in cyclic order. -/
+noncomputable def fig1 : Fin 6 → ℝ × ℝ :=
+  ![(8 / 9, 10 / 9), (24 / 7, -10 / 7), (10, 15), (-11, -20), (13, 10), (-12, -15)]
+
+/-- The abscissa at which link `i` of this polygon meets the axis. -/
+noncomputable def fig1t : Fin 6 → ℝ := ![2, 4, 1, 5, 3, 0]
+
+/-- The weight of the second end of link `i` at this point. -/
+noncomputable def fig1w : Fin 6 → ℝ := ![7 / 16, 2 / 23, 3 / 7, 2 / 3, 2 / 5, 27 / 29]
+
+/-- The link that meets the axis at the abscissa `j`. -/
+def fig1link : Fin 6 → Fin 6 := ![5, 2, 0, 4, 1, 3]
+
+lemma fig1_off : ∀ i : Fin 6, (fig1 i).2 ≠ 0 := by
+  intro i
+  fin_cases i <;> norm_num [fig1]
+
+lemma fig1_point : ∀ i : Fin 6,
+    (1 - fig1w i) • fig1 i + fig1w i • fig1 (i + 1) = ((fig1t i, 0) : ℝ × ℝ) := by
+  intro i
+  fin_cases i <;> ext <;> norm_num [fig1, fig1w, fig1t]
+
+lemma fig1_weight : ∀ i : Fin 6, 0 ≤ fig1w i ∧ fig1w i ≤ 1 := by
+  intro i
+  fin_cases i <;> norm_num [fig1w]
+
+lemma fig1_link : ∀ j : Fin 6, fig1t (fig1link j) = ((j : ℕ) : ℝ) := by
+  intro j
+  fin_cases j <;> norm_num [fig1t, fig1link]
+
+/-- The polygon of Figure 1 and the five points `(1/2, 0), ..., (9/2, 0)` satisfy the
+hypotheses of `crossing_count` and `parity_lower` with `m = 6` and `c = 5`: no vertex is on
+the axis, and for `j = 0, ..., 5` a link meets the axis at the abscissa `j`, which lies in
+gap `j`. So the hypotheses can hold, and the bound `c + 1` is attained. -/
+theorem fig1_spec :
+    (∀ i : ZMod 6, ((fig1 : ZMod 6 → ℝ × ℝ) i).2 ≠ 0) ∧
+    ∀ j : Fin 6, ∃ t ∈ gap (fun i : Fin 5 => ((i : ℕ) : ℝ) + 1 / 2) j,
+      ∃ i : ZMod 6, ((t, 0) : ℝ × ℝ) ∈ link (fig1 : ZMod 6 → ℝ × ℝ) i := by
+  refine ⟨fig1_off, fun j => ⟨((j : ℕ) : ℝ), ?_, fig1link j, ?_⟩⟩
+  · intro i
+    refine ⟨fun h => ?_, fun h => ?_⟩
+    · have h' : (i : ℕ) < (j : ℕ) := h
+      have h'' : ((i : ℕ) : ℝ) + 1 ≤ ((j : ℕ) : ℝ) := by exact_mod_cast h'
+      show ((i : ℕ) : ℝ) + 1 / 2 < ((j : ℕ) : ℝ)
+      linarith
+    · have h' : (j : ℕ) ≤ (i : ℕ) := h
+      have h'' : ((j : ℕ) : ℝ) ≤ ((i : ℕ) : ℝ) := by exact_mod_cast h'
+      show ((j : ℕ) : ℝ) < ((i : ℕ) : ℝ) + 1 / 2
+      linarith
+  · have hw := fig1_weight (fig1link j)
+    have hp := fig1_point (fig1link j)
+    rw [fig1_link j] at hp
+    exact ⟨1 - fig1w (fig1link j), fig1w (fig1link j), by linarith [hw.2], hw.1, by ring, hp⟩
+
 end GJ61
 
 #print axioms GJ61.even_sign_changes
 #print axioms GJ61.crossing_count
 #print axioms GJ61.parity_lower
+#print axioms GJ61.links_ge_ev
+#print axioms GJ61.all_links_cross
+#print axioms GJ61.four_crossings
+#print axioms GJ61.fig1_spec

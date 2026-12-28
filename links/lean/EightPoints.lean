@@ -422,9 +422,297 @@ theorem example8_spec : (StrictMono fun i => (example8 i).1) ∧ NoThreeOnLine e
     rcases h1 with ⟨a1, a2⟩ | ⟨a1, a2⟩ <;> rcases h2 with ⟨b1, b2⟩ | ⟨b1, b2⟩ <;>
       rcases h3 with ⟨c1, c2⟩ | ⟨c1, c2⟩ <;> linarith
 
+/-! ### The path of the second alternative -/
+
+/-- The path with two links that follows the line `y = m x + k` up to the abscissa `X` and
+the line `y = m' x + k'` from there on, as a function of the abscissa. -/
+noncomputable def bend (m k m' k' X : ℝ) (x : ℝ) : ℝ :=
+  if x ≤ X then m * x + k else m' * x + k'
+
+/-- The points `p` and `r` lie strictly on different sides of the graph of `f`: one above it
+and one below it. -/
+def SeparatesGraph (f : ℝ → ℝ) (p r : ℝ × ℝ) : Prop :=
+  (p.2 < f p.1 ∧ f r.1 < r.2) ∨ (f p.1 < p.2 ∧ r.2 < f r.1)
+
+/-- Alternative (b) with the path as an object: a function that is continuous, equal to
+`m x + k` up to `X` and to `m' x + k'` from `X` on, with `m ≠ m'` and `X` strictly between
+the abscissae of the fourth and the fifth point; its graph contains none of the eight points
+and has the two points of each of the four pairs on different sides. -/
+def TwoLinkPath (q : Fin 8 → ℝ × ℝ) : Prop :=
+  ∃ m k m' k' X : ℝ, m ≠ m' ∧ (q 3).1 < X ∧ X < (q 4).1 ∧
+    Continuous (bend m k m' k' X) ∧
+    (∀ x, x ≤ X → bend m k m' k' X x = m * x + k) ∧
+    (∀ x, X ≤ x → bend m k m' k' X x = m' * x + k') ∧
+    (∀ i, (q i).2 ≠ bend m k m' k' X (q i).1) ∧
+    SeparatesGraph (bend m k m' k' X) (q 0) (q 1) ∧
+    SeparatesGraph (bend m k m' k' X) (q 2) (q 3) ∧
+    SeparatesGraph (bend m k m' k' X) (q 4) (q 5) ∧
+    SeparatesGraph (bend m k m' k' X) (q 6) (q 7)
+
+/-- The two lines of `TwoLinks` give a path as in `TwoLinkPath`. -/
+theorem twoLinkPath_of_twoLinks {q : Fin 8 → ℝ × ℝ} (hx : StrictMono fun i => (q i).1)
+    (h : TwoLinks q) : TwoLinkPath q := by
+  obtain ⟨m, k, m', k', X, ha, ha', hm, h3, h4, hX, s1, s2, s3, s4⟩ := h
+  have hL : ∀ x, x ≤ X → bend m k m' k' X x = m * x + k := by
+    intro x hxX
+    unfold bend
+    simp only [hxX, ↓reduceIte]
+  have hR : ∀ x, X ≤ x → bend m k m' k' X x = m' * x + k' := by
+    intro x hxX
+    by_cases hc : x ≤ X
+    · have e : x = X := le_antisymm hc hxX
+      rw [e]
+      unfold bend
+      simp only [le_refl, ↓reduceIte]
+      exact hX
+    · unfold bend
+      simp only [hc, ↓reduceIte]
+  have hl : ∀ i : Fin 8, i ≤ 3 → bend m k m' k' X (q i).1 = m * (q i).1 + k := by
+    intro i hi
+    have h5 : (q i).1 ≤ (q 3).1 := hx.monotone hi
+    exact hL _ (by linarith)
+  have hr : ∀ i : Fin 8, 4 ≤ i → bend m k m' k' X (q i).1 = m' * (q i).1 + k' := by
+    intro i hi
+    have h5 : (q 4).1 ≤ (q i).1 := hx.monotone hi
+    exact hR _ (by linarith)
+  have hc : Continuous (bend m k m' k' X) := by
+    rw [continuous_iff_continuousAt]
+    intro x
+    rcases lt_trichotomy x X with hlt | heq | hgt
+    · have h6 : (fun y : ℝ => m * y + k) =ᶠ[nhds x] bend m k m' k' X := by
+        filter_upwards [Iio_mem_nhds hlt] with y hy
+        exact (hL y (le_of_lt hy)).symm
+      exact ContinuousAt.congr (by fun_prop) h6
+    · subst heq
+      rw [Metric.continuousAt_iff]
+      intro ε hε
+      have c1 : ContinuousAt (fun y : ℝ => m * y + k) x := by fun_prop
+      have c2 : ContinuousAt (fun y : ℝ => m' * y + k') x := by fun_prop
+      obtain ⟨δ1, hδ1, d1⟩ := Metric.continuousAt_iff.mp c1 ε hε
+      obtain ⟨δ2, hδ2, d2⟩ := Metric.continuousAt_iff.mp c2 ε hε
+      refine ⟨min δ1 δ2, lt_min hδ1 hδ2, ?_⟩
+      intro y hy
+      rcases le_total y x with hyx | hyx
+      · rw [hL y hyx, hL x le_rfl]
+        exact d1 (lt_of_lt_of_le hy (min_le_left _ _))
+      · rw [hR y hyx, hR x le_rfl]
+        exact d2 (lt_of_lt_of_le hy (min_le_right _ _))
+    · have h6 : (fun y : ℝ => m' * y + k') =ᶠ[nhds x] bend m k m' k' X := by
+        filter_upwards [Ioi_mem_nhds hgt] with y hy
+        exact (hR y (le_of_lt hy)).symm
+      exact ContinuousAt.congr (by fun_prop) h6
+  have hsplit : ∀ i : Fin 8, i ≤ 3 ∨ 4 ≤ i := by decide
+  refine ⟨m, k, m', k', X, hm, h3, h4, hc, hL, hR, ?_, ?_, ?_, ?_, ?_⟩
+  · intro i
+    rcases hsplit i with hi | hi
+    · rw [hl i hi]; exact ha i
+    · rw [hr i hi]; exact ha' i
+  · unfold SeparatesGraph
+    rw [hl 0 (by decide), hl 1 (by decide)]
+    exact s1
+  · unfold SeparatesGraph
+    rw [hl 2 (by decide), hl 3 (by decide)]
+    exact s2
+  · unfold SeparatesGraph
+    rw [hr 4 (by decide), hr 5 (by decide)]
+    exact s3
+  · unfold SeparatesGraph
+    rw [hr 6 (by decide), hr 7 (by decide)]
+    exact s4
+
+/-- The lemma on eight points with the path of alternative (b) as an object. -/
+theorem eight_points_path (q : Fin 8 → ℝ × ℝ) (hx : StrictMono fun i => (q i).1)
+    (hq : NoThreeOnLine q) :
+    (OneLine q 0 1 2 3 4 5 ∨ OneLine q 1 2 3 4 5 6 ∨ OneLine q 2 3 4 5 6 7) ∨
+      TwoLinkPath q :=
+  (eight_points q hx hq).imp id (twoLinkPath_of_twoLinks hx)
+
+/-! ### Lines in general form, vertical lines included -/
+
+/-- The points `p` and `r` lie strictly on different sides of the line `A x + B y = C`. -/
+def SeparatesGen (A B C : ℝ) (p r : ℝ × ℝ) : Prop :=
+  (A * p.1 + B * p.2 < C ∧ C < A * r.1 + B * r.2) ∨
+    (C < A * p.1 + B * p.2 ∧ A * r.1 + B * r.2 < C)
+
+/-- A line `A x + B y = C`, vertical or not, that contains none of the eight points and
+separates `q a` from `q b`, `q c` from `q d`, and `q e` from `q f`. -/
+def OneLineGen (q : Fin 8 → ℝ × ℝ) (a b c d e f : Fin 8) : Prop :=
+  ∃ A B C : ℝ, (A ≠ 0 ∨ B ≠ 0) ∧ (∀ i, A * (q i).1 + B * (q i).2 ≠ C) ∧
+    SeparatesGen A B C (q a) (q b) ∧ SeparatesGen A B C (q c) (q d) ∧
+    SeparatesGen A B C (q e) (q f)
+
+/-- A line that separates `p` from `r` and `s` from `u`, where the abscissae of `p, r, s, u`
+increase, is not vertical. -/
+lemma not_vertical {A B C : ℝ} {p r s u : ℝ × ℝ} (h1 : p.1 < r.1) (h2 : r.1 < s.1)
+    (h3 : s.1 < u.1) (hs1 : SeparatesGen A B C p r) (hs2 : SeparatesGen A B C s u) :
+    B ≠ 0 := by
+  rintro rfl
+  unfold SeparatesGen at hs1 hs2
+  rcases lt_trichotomy A 0 with hA | hA | hA
+  · have e1 := mul_pos_of_neg_of_neg hA (sub_neg.mpr h1)
+    have e2 := mul_pos_of_neg_of_neg hA (sub_neg.mpr h2)
+    have e3 := mul_pos_of_neg_of_neg hA (sub_neg.mpr h3)
+    rcases hs1 with ⟨x1, x2⟩ | ⟨x1, x2⟩ <;> rcases hs2 with ⟨y1, y2⟩ | ⟨y1, y2⟩ <;> linarith
+  · subst hA
+    rcases hs1 with ⟨x1, x2⟩ | ⟨x1, x2⟩ <;> linarith
+  · have e1 := mul_pos hA (sub_pos.mpr h1)
+    have e2 := mul_pos hA (sub_pos.mpr h2)
+    have e3 := mul_pos hA (sub_pos.mpr h3)
+    rcases hs1 with ⟨x1, x2⟩ | ⟨x1, x2⟩ <;> rcases hs2 with ⟨y1, y2⟩ | ⟨y1, y2⟩ <;> linarith
+
+/-- A line in general form that is not vertical is a line `y = m x + k`. -/
+lemma gen_eq_ht {A B C : ℝ} (hB : B ≠ 0) (s : ℝ × ℝ) :
+    A * s.1 + B * s.2 - C = B * ht (-A / B) (C / B) s := by
+  have e1 : B * (-A / B) = -A := by field_simp
+  have e2 : B * (C / B) = C := by field_simp
+  unfold ht
+  linear_combination s.1 * e1 + e2
+
+lemma separates_of_gen {A B C : ℝ} (hB : B ≠ 0) {p r : ℝ × ℝ}
+    (h : SeparatesGen A B C p r) : Separates (-A / B) (C / B) p r := by
+  apply separates_of_ht
+  have kp := gen_eq_ht (A := A) (C := C) hB p
+  have kr := gen_eq_ht (A := A) (C := C) hB r
+  have h' : (B * ht (-A / B) (C / B) p) * (B * ht (-A / B) (C / B) r) < 0 := by
+    rw [← kp, ← kr]
+    rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact mul_neg_of_neg_of_pos (by linarith) (by linarith)
+    · exact mul_neg_of_pos_of_neg (by linarith) (by linarith)
+  by_contra hn
+  push Not at hn
+  nlinarith [mul_nonneg (mul_self_nonneg B) hn]
+
+/-- For points with increasing abscissae, a line of any direction that separates three
+pairs with increasing indices is not vertical, so it is a line as in `OneLine`. -/
+theorem oneLine_of_gen {q : Fin 8 → ℝ × ℝ} (hx : StrictMono fun i => (q i).1)
+    {a b c d e f : Fin 8} (hab : a < b) (hbc : b < c) (hcd : c < d)
+    (h : OneLineGen q a b c d e f) : OneLine q a b c d e f := by
+  obtain ⟨A, B, C, -, hav, s1, s2, s3⟩ := h
+  have hB : B ≠ 0 := not_vertical (hx hab) (hx hbc) (hx hcd) s1 s2
+  refine ⟨-A / B, C / B, ?_, separates_of_gen hB s1, separates_of_gen hB s2,
+    separates_of_gen hB s3⟩
+  intro i hi
+  have h0 : ht (-A / B) (C / B) (q i) = 0 := by unfold ht; linarith
+  have h1 := gen_eq_ht (A := A) (C := C) hB (q i)
+  rw [h0, mul_zero] at h1
+  exact hav i (by linarith)
+
+/-- A line `y = m x + k` as in `OneLine` is a line in general form. -/
+theorem gen_of_oneLine {q : Fin 8 → ℝ × ℝ} {a b c d e f : Fin 8}
+    (h : OneLine q a b c d e f) : OneLineGen q a b c d e f := by
+  obtain ⟨m, k, hav, s1, s2, s3⟩ := h
+  have key : ∀ p r : ℝ × ℝ, Separates m k p r → SeparatesGen (-m) 1 k p r := by
+    intro p r hs
+    rcases hs with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact Or.inl ⟨by linarith, by linarith⟩
+    · exact Or.inr ⟨by linarith, by linarith⟩
+  refine ⟨-m, 1, k, Or.inr one_ne_zero, ?_, key _ _ s1, key _ _ s2, key _ _ s3⟩
+  intro i hi
+  exact hav i (by linarith)
+
+/-- No line of any direction separates three consecutive pairs of the eight points
+`example8`. -/
+theorem example8_no_line : ¬ OneLineGen example8 0 1 2 3 4 5 ∧
+    ¬ OneLineGen example8 1 2 3 4 5 6 ∧ ¬ OneLineGen example8 2 3 4 5 6 7 := by
+  obtain ⟨hx, -, n1, n2, n3⟩ := example8_spec
+  exact ⟨fun h => n1 (oneLine_of_gen hx (by decide) (by decide) (by decide) h),
+    fun h => n2 (oneLine_of_gen hx (by decide) (by decide) (by decide) h),
+    fun h => n3 (oneLine_of_gen hx (by decide) (by decide) (by decide) h)⟩
+
+/-- The eight points `example8` have a path as in alternative (b). -/
+theorem example8_path : TwoLinkPath example8 := by
+  obtain ⟨hx, hq, n1, n2, n3⟩ := example8_spec
+  rcases eight_points_path example8 hx hq with (h | h | h) | h
+  · exact absurd h n1
+  · exact absurd h n2
+  · exact absurd h n3
+  · exact h
+
+/-! ### Points on the graph of a convex function -/
+
+/-- A point of the graph of a convex function between two points of the graph that are
+below a line is below this line. -/
+lemma below_between {f : ℝ → ℝ} (hf : ConvexOn ℝ Set.univ f) {m k u v w : ℝ} (huv : u < v)
+    (hvw : v < w) (hu : f u < m * u + k) (hw : f w < m * w + k) : f v < m * v + k := by
+  have huw : 0 < w - u := by linarith
+  obtain ⟨a, b, ha, hb, hab, hv⟩ : ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ a + b = 1 ∧ a * u + b * w = v := by
+    refine ⟨(w - v) / (w - u), (v - u) / (w - u), div_nonneg (by linarith) huw.le,
+      div_nonneg (by linarith) huw.le, ?_, ?_⟩
+    · rw [← add_div, show w - v + (v - u) = w - u by ring, div_self huw.ne']
+    · rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, div_eq_iff huw.ne']
+      ring
+  have h := hf.2 (Set.mem_univ u) (Set.mem_univ w) ha hb hab
+  simp only [smul_eq_mul] at h
+  rw [hv] at h
+  have e : m * v + k = a * (m * u + k) + b * (m * w + k) := by
+    rw [← hv]
+    linear_combination (-k) * hab
+  have key : 0 < a * (m * u + k - f u) + b * (m * w + k - f w) := by
+    rcases ha.lt_or_eq with ha' | ha'
+    · have p1 := mul_pos ha' (sub_pos.mpr hu)
+      have p2 := mul_nonneg hb (sub_pos.mpr hw).le
+      linarith
+    · subst ha'
+      have hb1 : b = 1 := by linarith
+      rw [hb1]
+      linarith
+  linarith
+
+/-- Six points with increasing abscissae on the graph of a convex function: no line
+`y = m x + k` separates the first from the second, the third from the fourth, and the fifth
+from the sixth. -/
+theorem convex_two_pairs {f : ℝ → ℝ} (hf : ConvexOn ℝ Set.univ f) {x : Fin 6 → ℝ}
+    (hx : StrictMono x) (m k : ℝ) :
+    ¬ (Separates m k (x 0, f (x 0)) (x 1, f (x 1)) ∧
+      Separates m k (x 2, f (x 2)) (x 3, f (x 3)) ∧
+      Separates m k (x 4, f (x 4)) (x 5, f (x 5))) := by
+  rintro ⟨h1, h2, h3⟩
+  have hA : ∃ i : Fin 6, i ≤ 1 ∧ f (x i) < m * x i + k := by
+    rcases h1 with ⟨a1, a2⟩ | ⟨a1, a2⟩
+    · exact ⟨0, by decide, a1⟩
+    · exact ⟨1, by decide, a2⟩
+  have hC : ∃ l : Fin 6, 4 ≤ l ∧ f (x l) < m * x l + k := by
+    rcases h3 with ⟨a1, a2⟩ | ⟨a1, a2⟩
+    · exact ⟨4, by decide, a1⟩
+    · exact ⟨5, by decide, a2⟩
+  have hB : ∃ j : Fin 6, 2 ≤ j ∧ j ≤ 3 ∧ m * x j + k < f (x j) := by
+    rcases h2 with ⟨a1, a2⟩ | ⟨a1, a2⟩
+    · exact ⟨3, by decide, by decide, a2⟩
+    · exact ⟨2, by decide, by decide, a1⟩
+  obtain ⟨i, hi, hi'⟩ := hA
+  obtain ⟨l, hl, hl'⟩ := hC
+  obtain ⟨j, hj2, hj3, hj'⟩ := hB
+  have hij : i < j := lt_of_le_of_lt hi (lt_of_lt_of_le (by decide) hj2)
+  have hjl : j < l := lt_of_le_of_lt hj3 (lt_of_lt_of_le (by decide) hl)
+  have := below_between hf (hx hij) (hx hjl) hi' hl'
+  linarith
+
+/-- The same for lines of any direction. -/
+theorem convex_two_pairs_gen {f : ℝ → ℝ} (hf : ConvexOn ℝ Set.univ f) {x : Fin 6 → ℝ}
+    (hx : StrictMono x) (A B C : ℝ) :
+    ¬ (SeparatesGen A B C (x 0, f (x 0)) (x 1, f (x 1)) ∧
+      SeparatesGen A B C (x 2, f (x 2)) (x 3, f (x 3)) ∧
+      SeparatesGen A B C (x 4, f (x 4)) (x 5, f (x 5))) := by
+  rintro ⟨h1, h2, h3⟩
+  have l01 : x 0 < x 1 := hx (by decide)
+  have l12 : x 1 < x 2 := hx (by decide)
+  have l23 : x 2 < x 3 := hx (by decide)
+  have hB : B ≠ 0 := not_vertical (p := (x 0, f (x 0))) (r := (x 1, f (x 1)))
+    (s := (x 2, f (x 2))) (u := (x 3, f (x 3))) l01 l12 l23 h1 h2
+  exact convex_two_pairs hf hx (-A / B) (C / B)
+    ⟨separates_of_gen hB h1, separates_of_gen hB h2, separates_of_gen hB h3⟩
+
 end GJ61
 
 #print axioms GJ61.three_of_area
 #print axioms GJ61.twoLinks_of_area
 #print axioms GJ61.eight_points
 #print axioms GJ61.example8_spec
+#print axioms GJ61.twoLinkPath_of_twoLinks
+#print axioms GJ61.eight_points_path
+#print axioms GJ61.oneLine_of_gen
+#print axioms GJ61.gen_of_oneLine
+#print axioms GJ61.example8_no_line
+#print axioms GJ61.example8_path
+#print axioms GJ61.convex_two_pairs
+#print axioms GJ61.convex_two_pairs_gen

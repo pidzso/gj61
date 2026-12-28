@@ -768,6 +768,82 @@ theorem wiring_single_iff_exactCover [Nonempty X] (T : τ → Finset X) (hT : �
     by_contra hne
     exact Finset.disjoint_left.1 (h1 s t hs.2 ht hne) hs.1 hx
 
+/-! ### Consequences used in Sections 8 and 9 -/
+
+/-- Every element that is not in exactly one ON triple adds at least one closed curve. -/
+theorem wiring_lower [Nonempty X] (T : τ → Finset X) (hT : ∀ x, ∃ t, x ∈ T t) (on : τ → Prop) :
+    1 + #{x : X | numOn T on x ≠ 1} ≤ numCurves T on := by
+  have h := wiring_count T hT on
+  have h1 : ((#{x : X | numOn T on x ≠ 1} : ℕ) : ℤ) ≤ ∑ x, |(numOn T on x : ℤ) - 1| := by
+    rw [Finset.card_filter]
+    push_cast
+    refine Finset.sum_le_sum fun x _ => ?_
+    split_ifs with hx <;> first | exact abs_nonneg _ | exact Int.one_le_abs (by omega)
+  omega
+
+/-- There are at least two closed curves if and only if some element is not in exactly one ON triple. -/
+theorem wiring_two_le_iff [Nonempty X] (T : τ → Finset X) (hT : ∀ x, ∃ t, x ∈ T t) (on : τ → Prop) :
+    2 ≤ numCurves T on ↔ ∃ x, ¬ ∃! t, x ∈ T t ∧ on t := by
+  have h := wiring_single_iff T hT on
+  have h1 := wiring_lower T hT on
+  constructor
+  · intro h2
+    by_contra hc
+    have h3 : numCurves T on = 1 := h.2 fun x => by_contra fun hx => hc ⟨x, hx⟩
+    omega
+  · rintro ⟨x, hx⟩
+    have h3 : numCurves T on ≠ 1 := fun e => hx (h.1 e x)
+    omega
+
+/-- If all switches are OFF, there are `1 + |X|` closed curves. -/
+theorem wiring_all_off [Nonempty X] (T : τ → Finset X) (hT : ∀ x, ∃ t, x ∈ T t) (on : τ → Prop) (hoff : ∀ t, ¬ on t) :
+    numCurves T on = 1 + Fintype.card X := by
+  have h := wiring_count T hT on
+  have h0 : ∀ x, numOn T on x = 0 := fun x => by
+    rw [numOn, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro t _ ht
+    exact hoff t ht.2
+  have h1 : ∑ x : X, |(numOn T on x : ℤ) - 1| = Fintype.card X := by simp [h0]
+  omega
+
+/-- Example 8.1: one triple with three elements. In the state OFF there are four closed curves, in the state ON one. -/
+theorem wiring_one_triple :
+    numCurves (fun _ : Fin 1 => (univ : Finset (Fin 3))) (fun _ => False) = 4 ∧
+      numCurves (fun _ : Fin 1 => (univ : Finset (Fin 3))) (fun _ => True) = 1 := by
+  have hT : ∀ x : Fin 3, ∃ t : Fin 1, x ∈ (fun _ : Fin 1 => (univ : Finset (Fin 3))) t := fun x => ⟨0, mem_univ x⟩
+  refine ⟨?_, ?_⟩
+  · rw [wiring_all_off (fun _ : Fin 1 => (univ : Finset (Fin 3))) hT (fun _ => False) (fun _ h => h)]
+    simp
+  · rw [wiring_single_iff (fun _ : Fin 1 => (univ : Finset (Fin 3))) hT (fun _ => True)]
+    intro x
+    exact ⟨0, ⟨mem_univ x, trivial⟩, fun t _ => Subsingleton.elim _ _⟩
+
+/-- Step 5 of the proof of Proposition 9.1: if `x` is not in exactly one ON triple, there is a closed curve all of whose
+strands belong to the block of `x`, and some strand is not on it. -/
+theorem inner_curve (T : τ → Finset X) (hT : ∀ x, ∃ t, x ∈ T t) (on : τ → Prop) (x : X) (hx : numOn T on x ≠ 1) :
+    ∃ s : Strand T, (∀ s' : Strand T, (next T on).SameCycle s s' → (ofLex s'.1).1 = x) ∧
+      ∃ s'' : Strand T, ¬ (next T on).SameCycle s s'' := by
+  have : Nonempty X := ⟨x⟩
+  have hmem : ∃ v : ℕ, (some ⟨x, v⟩ : Option (Σ _ : X, ℕ)) ∈ labels T on := by
+    by_cases h0 : numOn T on x = 0
+    · refine ⟨0, ?_⟩
+      simp only [labels, some_mem_insertNone, mem_sigma, mem_univ, true_and, inner]
+      rw [ite_eq_left h0, mem_singleton]
+    · refine ⟨1, ?_⟩
+      simp only [labels, some_mem_insertNone, mem_sigma, mem_univ, true_and, inner]
+      rw [ite_eq_right h0, mem_Ioo]
+      omega
+  obtain ⟨v, hv⟩ := hmem
+  have hn : (none : Option (Σ _ : X, ℕ)) ∈ labels T on := by simp [labels]
+  obtain ⟨s, hs⟩ := lab_surj hT _ hv
+  obtain ⟨s0, hs0⟩ := lab_surj hT _ hn
+  refine ⟨s, fun s' h => ?_, s0, fun h => ?_⟩
+  · have h1 : label T on (ofLex s'.1).1 (ofLex s'.1).2 s'.2 = some ⟨x, v⟩ := (lab_sameCycle h).symm.trans hs
+    exact (label_fst h1).symm
+  · have h1 := lab_sameCycle h
+    rw [hs, hs0] at h1
+    cases h1
+
 end Template
 
 end GJ61Hardness
@@ -778,3 +854,8 @@ end GJ61Hardness
 #print axioms GJ61Hardness.wiring_count
 #print axioms GJ61Hardness.wiring_single_iff
 #print axioms GJ61Hardness.wiring_single_iff_exactCover
+#print axioms GJ61Hardness.wiring_lower
+#print axioms GJ61Hardness.wiring_two_le_iff
+#print axioms GJ61Hardness.wiring_all_off
+#print axioms GJ61Hardness.wiring_one_triple
+#print axioms GJ61Hardness.inner_curve

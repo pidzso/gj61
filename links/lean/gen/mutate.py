@@ -19,6 +19,17 @@ TESTS = [
     ("LowerCount.lean", "c + 1 replaced by c + 2 in the count",
      "Even (crossing v).card \u2227 c + 1 \u2264", "Even (crossing v).card \u2227 c + 2 \u2264",
      "crossing_count"),
+    ("LowerCount.lean", "a vertex of the polygon of Figure 1 moved",
+     "(10, 15)", "(10, 16)", "fig1_spec"),
+    ("EightPoints.lean", "the bend of the path moved between the third and the fourth point",
+     "m \u2260 m' \u2227 (q 3).1 < X \u2227 X < (q 4).1 \u2227\n    Continuous",
+     "m \u2260 m' \u2227 (q 2).1 < X \u2227 X < (q 3).1 \u2227\n    Continuous",
+     "eight_points_path"),
+    ("Counts.lean", "107 replaced by 108 in the range of T",
+     "T < 107 \u2192 (T +", "T < 108 \u2192 (T +", "T_least"),
+    ("Counts.lean", "24 replaced by 23 in the bound of Theorem C",
+     "n + 20 - (n - 16) / 5 < 4 / 5 * n + 24", "n + 20 - (n - 16) / 5 < 4 / 5 * n + 23",
+     "thmC_count"),
 ]
 
 
